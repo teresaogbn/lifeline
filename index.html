@@ -87,7 +87,11 @@
     .icon-opt--selected { opacity: 1; background: var(--soft); border-color: var(--accent); }
 
     /* ---------- Top bar, welcome and toolbar ---------- */
-    .topbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .topbar__end { display: flex; align-items: center; gap: 8px; }
+    .kofi { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: .85rem; font-weight: 500;
+            color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 10px; }
+    .kofi:hover { border-color: var(--accent); }
     .topbar select { padding: 5px 10px; font-weight: 500; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
     .welcome { margin-top: 12vh; text-align: center; }
     .welcome input { margin: 14px 0; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
@@ -228,7 +232,7 @@
         needTitle: 'Ponle un título al evento', imported: 'Copia importada', badFile: 'Archivo no válido',
         needEvents: 'Añade algún evento antes de crear el PDF', pdfFail: 'No se pudo cargar el generador de PDF',
         done: 'Archivo guardado', saveFail: 'No se pudo guardar el archivo', storageFail: 'No se pudo guardar en este navegador. Exporta una copia.',
-        language: 'Idioma', orImport: 'o recupera una copia guardada', iconL: 'Icono <em>(opcional)</em>', toDark: 'Cambiar a modo oscuro', toLight: 'Cambiar a modo claro', age: (n) => `${n} ${n === 1 ? 'año' : 'años'}`,
+        language: 'Idioma', orImport: 'o recupera una copia guardada', support: 'Apoyar en Ko-fi', iconL: 'Icono <em>(opcional)</em>', toDark: 'Cambiar a modo oscuro', toLight: 'Cambiar a modo claro', age: (n) => `${n} ${n === 1 ? 'año' : 'años'}`,
         emotions: ['Alegría', 'Gratitud', 'Orgullo', 'Alivio', 'Esperanza', 'Ilusión', 'Entusiasmo', 'Serenidad', 'Satisfacción', 'Admiración', 'Diversión',
           'Tristeza', 'Miedo', 'Rabia', 'Asco', 'Ansiedad', 'Angustia', 'Vergüenza', 'Culpa', 'Celos', 'Envidia', 'Frustración', 'Decepción', 'Soledad', 'Desprecio', 'Resentimiento', 'Arrepentimiento', 'Aburrimiento',
           'Sorpresa', 'Asombro', 'Curiosidad', 'Nostalgia', 'Anticipación', 'Compasión'],
@@ -259,7 +263,7 @@
         needTitle: 'Give the event a title', imported: 'Backup imported', badFile: 'Invalid file',
         needEvents: 'Add at least one event before creating the PDF', pdfFail: 'Could not load the PDF generator',
         done: 'File saved', saveFail: 'Could not save the file', storageFail: 'Could not save in this browser. Export a copy.',
-        language: 'Language', orImport: 'or restore a saved backup', iconL: 'Icon <em>(optional)</em>', toDark: 'Switch to dark mode', toLight: 'Switch to light mode', age: (n) => `${n} ${n === 1 ? 'year' : 'years'}`,
+        language: 'Language', orImport: 'or restore a saved backup', support: 'Support on Ko-fi', iconL: 'Icon <em>(optional)</em>', toDark: 'Switch to dark mode', toLight: 'Switch to light mode', age: (n) => `${n} ${n === 1 ? 'year' : 'years'}`,
         emotions: ['Joy', 'Gratitude', 'Pride', 'Relief', 'Hope', 'Excitement', 'Enthusiasm', 'Serenity', 'Satisfaction', 'Admiration', 'Amusement',
           'Sadness', 'Fear', 'Anger', 'Disgust', 'Anxiety', 'Anguish', 'Shame', 'Guilt', 'Jealousy', 'Envy', 'Frustration', 'Disappointment', 'Loneliness', 'Contempt', 'Resentment', 'Regret', 'Boredom',
           'Surprise', 'Awe', 'Curiosity', 'Nostalgia', 'Anticipation', 'Compassion'],
@@ -290,7 +294,7 @@
         needTitle: 'Donnez un titre à l’événement', imported: 'Sauvegarde importée', badFile: 'Fichier non valide',
         needEvents: 'Ajoutez au moins un événement avant de créer le PDF', pdfFail: 'Impossible de charger le générateur de PDF',
         done: 'Fichier enregistré', saveFail: 'Impossible d’enregistrer le fichier', storageFail: 'Impossible d’enregistrer dans ce navigateur. Exportez une copie.',
-        language: 'Langue', orImport: 'ou restaurez une sauvegarde', iconL: 'Icône <em>(facultatif)</em>', toDark: 'Passer en mode sombre', toLight: 'Passer en mode clair', age: (n) => `${n} ${n < 2 ? 'an' : 'ans'}`,
+        language: 'Langue', orImport: 'ou restaurez une sauvegarde', support: 'Soutenir sur Ko-fi', iconL: 'Icône <em>(facultatif)</em>', toDark: 'Passer en mode sombre', toLight: 'Passer en mode clair', age: (n) => `${n} ${n < 2 ? 'an' : 'ans'}`,
         emotions: ['Joie', 'Gratitude', 'Fierté', 'Soulagement', 'Espoir', 'Exaltation', 'Enthousiasme', 'Sérénité', 'Satisfaction', 'Admiration', 'Amusement',
           'Tristesse', 'Peur', 'Colère', 'Dégoût', 'Anxiété', 'Angoisse', 'Honte', 'Culpabilité', 'Jalousie', 'Envie', 'Frustration', 'Déception', 'Solitude', 'Mépris', 'Rancœur', 'Regret', 'Ennui',
           'Surprise', 'Émerveillement', 'Curiosité', 'Nostalgie', 'Anticipation', 'Compassion'],
@@ -321,7 +325,7 @@
         needTitle: 'Dai un titolo all’evento', imported: 'Copia importata', badFile: 'File non valido',
         needEvents: 'Aggiungi almeno un evento prima di creare il PDF', pdfFail: 'Impossibile caricare il generatore di PDF',
         done: 'File salvato', saveFail: 'Impossibile salvare il file', storageFail: 'Impossibile salvare in questo browser. Esporta una copia.',
-        language: 'Lingua', orImport: 'oppure ripristina una copia salvata', iconL: 'Icona <em>(facoltativa)</em>', toDark: 'Passa alla modalità scura', toLight: 'Passa alla modalità chiara', age: (n) => `${n} ${n === 1 ? 'anno' : 'anni'}`,
+        language: 'Lingua', orImport: 'oppure ripristina una copia salvata', support: 'Sostieni su Ko-fi', iconL: 'Icona <em>(facoltativa)</em>', toDark: 'Passa alla modalità scura', toLight: 'Passa alla modalità chiara', age: (n) => `${n} ${n === 1 ? 'anno' : 'anni'}`,
         emotions: ['Gioia', 'Gratitudine', 'Orgoglio', 'Sollievo', 'Speranza', 'Esaltazione', 'Entusiasmo', 'Serenità', 'Soddisfazione', 'Ammirazione', 'Divertimento',
           'Tristezza', 'Paura', 'Rabbia', 'Disgusto', 'Ansia', 'Angoscia', 'Vergogna', 'Colpa', 'Gelosia', 'Invidia', 'Frustrazione', 'Delusione', 'Solitudine', 'Disprezzo', 'Risentimento', 'Rimpianto', 'Noia',
           'Sorpresa', 'Stupore', 'Curiosità', 'Nostalgia', 'Attesa', 'Compassione'],
@@ -352,7 +356,7 @@
         needTitle: 'Gib dem Ereignis einen Titel', imported: 'Kopie importiert', badFile: 'Ungültige Datei',
         needEvents: 'Füge mindestens ein Ereignis hinzu, bevor du das PDF erstellst', pdfFail: 'PDF-Generator konnte nicht geladen werden',
         done: 'Datei gespeichert', saveFail: 'Datei konnte nicht gespeichert werden', storageFail: 'Speichern in diesem Browser nicht möglich. Exportiere eine Kopie.',
-        language: 'Sprache', orImport: 'oder stelle eine gespeicherte Kopie wieder her', iconL: 'Symbol <em>(optional)</em>', toDark: 'Zum dunklen Modus wechseln', toLight: 'Zum hellen Modus wechseln', age: (n) => `${n} ${n === 1 ? 'Jahr' : 'Jahre'}`,
+        language: 'Sprache', orImport: 'oder stelle eine gespeicherte Kopie wieder her', support: 'Auf Ko-fi unterstützen', iconL: 'Symbol <em>(optional)</em>', toDark: 'Zum dunklen Modus wechseln', toLight: 'Zum hellen Modus wechseln', age: (n) => `${n} ${n === 1 ? 'Jahr' : 'Jahre'}`,
         emotions: ['Freude', 'Dankbarkeit', 'Stolz', 'Erleichterung', 'Hoffnung', 'Vorfreude', 'Begeisterung', 'Gelassenheit', 'Zufriedenheit', 'Bewunderung', 'Belustigung',
           'Traurigkeit', 'Furcht', 'Wut', 'Ekel', 'Ängstlichkeit', 'Bedrängnis', 'Scham', 'Schuld', 'Eifersucht', 'Neid', 'Frustration', 'Enttäuschung', 'Einsamkeit', 'Verachtung', 'Groll', 'Bedauern', 'Langeweile',
           'Überraschung', 'Staunen', 'Neugier', 'Nostalgie', 'Erwartung', 'Mitgefühl'],
@@ -383,7 +387,7 @@
         needTitle: 'Dê um título ao evento', imported: 'Cópia importada', badFile: 'Arquivo inválido',
         needEvents: 'Adicione pelo menos um evento antes de criar o PDF', pdfFail: 'Não foi possível carregar o gerador de PDF',
         done: 'Arquivo salvo', saveFail: 'Não foi possível salvar o arquivo', storageFail: 'Não foi possível salvar neste navegador. Exporte uma cópia.',
-        language: 'Idioma', orImport: 'ou recupere uma cópia salva', iconL: 'Ícone <em>(opcional)</em>', toDark: 'Mudar para o modo escuro', toLight: 'Mudar para o modo claro', age: (n) => `${n} ${n === 1 ? 'ano' : 'anos'}`,
+        language: 'Idioma', orImport: 'ou recupere uma cópia salva', support: 'Apoie no Ko-fi', iconL: 'Ícone <em>(opcional)</em>', toDark: 'Mudar para o modo escuro', toLight: 'Mudar para o modo claro', age: (n) => `${n} ${n === 1 ? 'ano' : 'anos'}`,
         emotions: ['Alegria', 'Gratidão', 'Orgulho', 'Alívio', 'Esperança', 'Empolgação', 'Entusiasmo', 'Serenidade', 'Satisfação', 'Admiração', 'Diversão',
           'Tristeza', 'Medo', 'Raiva', 'Nojo', 'Ansiedade', 'Angústia', 'Vergonha', 'Culpa', 'Ciúme', 'Inveja', 'Frustração', 'Decepção', 'Solidão', 'Desprezo', 'Ressentimento', 'Arrependimento', 'Tédio',
           'Surpresa', 'Assombro', 'Curiosidade', 'Nostalgia', 'Expectativa', 'Compaixão'],
@@ -414,7 +418,7 @@
         needTitle: 'أعطِ الحدث عنوانًا', imported: 'تم استيراد النسخة', badFile: 'ملف غير صالح',
         needEvents: 'أضف حدثًا واحدًا على الأقل قبل إنشاء PDF', pdfFail: 'تعذّر تحميل مولّد PDF',
         done: 'تم حفظ الملف', saveFail: 'تعذّر حفظ الملف', storageFail: 'تعذّر الحفظ في هذا المتصفح. صدِّر نسخة.',
-        language: 'اللغة', orImport: 'أو استعد نسخة محفوظة', iconL: 'أيقونة <em>(اختياري)</em>', toDark: 'التبديل إلى الوضع الداكن', toLight: 'التبديل إلى الوضع الفاتح',
+        language: 'اللغة', orImport: 'أو استعد نسخة محفوظة', support: 'ادعمني على Ko-fi', iconL: 'أيقونة <em>(اختياري)</em>', toDark: 'التبديل إلى الوضع الداكن', toLight: 'التبديل إلى الوضع الفاتح',
         age: (n) => (n === 1 ? 'سنة واحدة' : n === 2 ? 'سنتان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} سنوات` : `${n} سنة`),
         emotions: ['فرح', 'امتنان', 'فخر', 'ارتياح', 'أمل', 'إثارة', 'حماسة', 'سكينة', 'رضا', 'إعجاب', 'تسلية',
           'حزن', 'خوف', 'غضب', 'اشمئزاز', 'قلق', 'كرب', 'خجل', 'ذنب', 'غيرة', 'حسد', 'إحباط', 'خيبة أمل', 'وحدة', 'ازدراء', 'استياء', 'ندم', 'ملل',
@@ -446,7 +450,7 @@
         needTitle: '请为事件填写标题', imported: '备份已导入', badFile: '文件无效',
         needEvents: '生成 PDF 前请至少添加一个事件', pdfFail: '无法加载 PDF 生成器',
         done: '文件已保存', saveFail: '无法保存文件', storageFail: '无法在此浏览器中保存。请导出备份。',
-        language: '语言', orImport: '或恢复已保存的备份', iconL: '图标 <em>（可选）</em>', toDark: '切换到深色模式', toLight: '切换到浅色模式', age: (n) => `${n} 岁`,
+        language: '语言', orImport: '或恢复已保存的备份', support: '在 Ko-fi 上支持', iconL: '图标 <em>（可选）</em>', toDark: '切换到深色模式', toLight: '切换到浅色模式', age: (n) => `${n} 岁`,
         emotions: ['喜悦', '感激', '自豪', '如释重负', '希望', '兴奋', '热情', '平静', '满足', '钦佩', '有趣',
           '悲伤', '恐惧', '愤怒', '厌恶', '焦虑', '痛苦', '羞耻', '内疚', '嫉妒', '羡慕', '挫败', '失望', '孤独', '轻蔑', '怨恨', '后悔', '无聊',
           '惊讶', '敬畏', '好奇', '怀旧', '期待', '同情'],
@@ -567,10 +571,14 @@
       const svg = (paths) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
       const sun = svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
       const moon = svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>');
+      const cup = svg('<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2M12 3v2"/>');
       return `
         <div class="topbar no-print">
-          <button class="icon-btn" data-action="toggle-theme" aria-label="${isDark() ? t('toLight') : t('toDark')}">${isDark() ? sun : moon}</button>
-          <select id="lang-select" aria-label="${t('language')}">${options}</select>
+          ${isReadOnly ? '<span></span>' : `<a class="kofi" href="https://ko-fi.com/mylifelineme" target="_blank" rel="noopener noreferrer">${cup} ${t('support')}</a>`}
+          <span class="topbar__end">
+            <button class="icon-btn" data-action="toggle-theme" aria-label="${isDark() ? t('toLight') : t('toDark')}">${isDark() ? sun : moon}</button>
+            <select id="lang-select" aria-label="${t('language')}">${options}</select>
+          </span>
         </div>`;
     }
 
