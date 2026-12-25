@@ -5,155 +5,162 @@
   <title>Mi línea de vida</title>
   <meta name="claude:search" content="Aplicación privada para crear una línea de vida cronológica año a año con la edad correspondiente. Cada evento separa hechos, emociones de entonces, emociones de hoy y reflexiones, con etiquetas de emociones y temas. Incluye una vista para compartir con el terapeuta, exportable como HTML o PDF.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 
   <style>
-    /* ---------- Design tokens. Palette: cream #F5EFE3, olive #4F5B2A, mustard #B8892D, sand #D8C9A8 (the rest are tints of these) ---------- */
+    /* ---------- Design tokens. Palette: #FEF5ED #D3E4CD #ADC2A9 #99A799, plus tints for text and for dark mode.
+                  light-dark() picks the first value in light mode and the second in dark mode. ---------- */
     :root {
-      --bg: #F5EFE3;  --card: #FBF8F0; --bg-top: #F5EFE3; --bg-bottom: #E6DBC0;
-      --ink: #3A4420; --mute: #66703F; --outline: #3A4420; --line: #D8C9A8;
-      --accent: #4F5B2A; --on-accent: #F5EFE3; --chip: #E6DCC0; --chip-theme: #D8C9A8; --danger: #A23B2A;
-      --shadow: rgba(58, 68, 32, .18);
-      --t1: #B8892D; --t2: #4F5B2A; --t3: #D8C9A8; --t4: #D9B567; --t5: #8A9560; --t6: #BDA977; --t7: #E8DDC0;
-      --emo-pos: #BDD29A; --emo-neg: #EAA08C; --emo-neu: #D0CEC6;
+      color-scheme: light dark;                       /* follows the system unless data-theme is set */
+      --bg:         light-dark(#FEF5ED, #161B15);
+      --card:       light-dark(#FFFBF7, #1E251D);
+      --soft:       light-dark(#D3E4CD, #2B3628);
+      --ink:        light-dark(#2B3528, #EDE7DC);
+      --mute:       light-dark(#667363, #99A799);
+      --line:       light-dark(#D3E4CD, #2F3A2D);
+      --accent:     light-dark(#99A799, #ADC2A9);
+      --primary:    light-dark(#2B3528, #ADC2A9);
+      --on-primary: light-dark(#FEF5ED, #161B15);
+      --danger:     light-dark(#A5503A, #E59C85);
+      --emo-pos:    light-dark(#D3E4CD, #34452F);
+      --emo-neg:    light-dark(#F0D6C9, #624237);
+      --emo-neu:    light-dark(#E7E4DD, #43463F);
+      --shadow:     light-dark(rgba(43, 53, 40, .10), rgba(0, 0, 0, .45));
       box-sizing: border-box;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #23271A;  --card: #2F3522; --bg-top: #2C3120; --bg-bottom: #1D2115;
-        --ink: #F5EFE3; --mute: #C4BB9D; --outline: #11140B; --line: #4B5236;
-        --accent: #B8892D; --on-accent: #1D2115; --chip: #3C432B; --chip-theme: #5E4D22; --danger: #F0907A;
-        --shadow: rgba(0, 0, 0, .35);
-        --t1: #B8892D; --t2: #6B7A3A; --t3: #8C8062; --t4: #8F6E26; --t5: #5F6B3A; --t6: #7E6F47; --t7: #4B5236;
-        --emo-pos: #4F6A3A; --emo-neg: #8F4A3A; --emo-neu: #5A5A54;
-        color-scheme: dark;
-      }
-    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"]  { color-scheme: dark; }
     html { scroll-padding-top: env(safe-area-inset-top, 0px); }
     *    { box-sizing: border-box; }
 
     /* ---------- Base ---------- */
-    body { margin: 0; color: var(--ink); font: 16px/1.55 'Nunito', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
-           background: var(--bg-bottom) linear-gradient(180deg, var(--bg-top), var(--bg-bottom)) fixed; }
+    body { margin: 0; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+           font: 16px/1.6 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
     button, input, textarea, select { font: inherit; color: inherit; }
-    h1 { font-size: 2rem; font-weight: 800; letter-spacing: -.01em; margin: 0 0 4px; }
-    label { display: block; margin: 10px 0 3px; font-size: .88rem; font-weight: 800; }
-    label em { font-weight: normal; color: var(--mute); }
+    h1 { margin: 8px 0 4px; font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; }
+    label { display: block; margin: 12px 0 4px; font-size: .88rem; font-weight: 600; }
+    label em { font-weight: 400; font-style: normal; color: var(--mute); }
     .page  { max-width: 760px; margin: 0 auto; padding: 20px 16px 80px; }
     .muted { color: var(--mute); font-size: .9rem; }
-    .card  { background: var(--card); border: 2px solid var(--outline); border-radius: 20px; padding: 16px; box-shadow: 0 3px 0 var(--shadow); }
-    .field { width: 100%; padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); }
-    .field:focus { outline: none; border-color: var(--outline); }
+    .card  { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .field { width: 100%; padding: 8px 10px; background: transparent; border: 1px solid var(--line); border-radius: 10px; }
+    .field:focus { outline: none; border-color: var(--accent); }
     textarea.field { min-height: 64px; resize: vertical; }
 
     /* ---------- Buttons and chips ---------- */
-    .btn { padding: 8px 16px; font-weight: 800; cursor: pointer; background: var(--accent); color: var(--on-accent);
-           border: 2px solid var(--outline); border-radius: 14px; box-shadow: 0 3px 0 var(--outline); }
-    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--outline); }
-    .btn--ghost  { background: var(--card); color: var(--ink); }
-    .btn--danger { background: var(--card); color: var(--danger); border-color: var(--danger); box-shadow: 0 3px 0 var(--danger); }
-    .btn--small  { padding: 3px 11px; font-size: .85rem; border-radius: 12px; box-shadow: 0 2px 0 var(--outline); }
+    .btn { padding: 8px 18px; font-weight: 500; cursor: pointer; background: var(--primary); color: var(--on-primary);
+           border: 1px solid var(--primary); border-radius: 10px; transition: opacity .15s; }
+    .btn:hover { opacity: .88; }
+    .btn--ghost  { background: transparent; color: var(--ink); border-color: var(--accent); }
+    .btn--danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    .btn--small  { padding: 3px 12px; font-size: .85rem; border-radius: 9px; }
+    .icon-btn { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; background: transparent;
+                border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+    .icon-btn:hover { border-color: var(--accent); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .chip  { padding: 1px 11px; font: 700 .8rem 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink);
-             background: var(--chip); border: 1.5px solid var(--outline); border-radius: 99px; }
+    .chip  { padding: 1px 11px; font-size: .8rem; font-weight: 500; color: var(--ink); background: var(--soft);
+             border: 1px solid transparent; border-radius: 99px; }
     .chip--pos { background: var(--emo-pos); }
     .chip--neg { background: var(--emo-neg); }
     .chip--neu { background: var(--emo-neu); }
-    .chip--theme { background: var(--chip-theme); }
+    .chip--theme { background: transparent; color: var(--mute); border-color: var(--line); }
 
-    /* Emotion picker: unselected = faded, dashed, "+"; selected = solid color, bold, "✓" */
-    .chip--toggle { cursor: pointer; background: transparent; color: var(--mute); border-style: dashed; border-color: var(--mute); }
+    /* Emotion picker: unselected = outlined, faded, "+"; selected = filled with its color, bold, "✓" */
+    .chip--toggle { cursor: pointer; background: transparent; color: var(--mute); border: 1px dashed var(--accent); }
     .chip--toggle::before { content: "+ "; }
-    .chip--toggle:hover { color: var(--ink); border-color: var(--outline); }
-    .chip--toggle.chip--selected { color: var(--ink); font-weight: 800; border-style: solid; border-color: var(--outline); box-shadow: 0 2px 0 var(--outline); }
+    .chip--toggle:hover { color: var(--ink); border-color: var(--ink); }
+    .chip--toggle.chip--selected { color: var(--ink); font-weight: 600; border: 1px solid var(--accent); }
     .chip--toggle.chip--selected::before { content: "✓ "; }
     .chip--toggle.chip--selected.chip--pos { background: var(--emo-pos); }
     .chip--toggle.chip--selected.chip--neg { background: var(--emo-neg); }
     .chip--toggle.chip--selected.chip--neu { background: var(--emo-neu); }
-    .emotion-group { margin: 12px 0 0; font-weight: 800; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
-    .emotion-chips { margin-top: 5px; }
+    .emotion-group { margin: 14px 0 0; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
+    .emotion-chips { margin-top: 6px; }
 
-    /* ---------- Welcome and toolbar ---------- */
-    .welcome { margin-top: 10vh; text-align: center; }
-    .welcome__leaf { display: inline-grid; place-items: center; width: 76px; height: 76px; margin-bottom: 8px; font-size: 2.3rem;
-                     background: var(--t1); border: 3px solid var(--outline); border-radius: 26px; box-shadow: 0 4px 0 var(--outline); }
-    .welcome input { margin: 14px 0; padding: 10px; border: 2px solid var(--outline); border-radius: 12px; background: var(--card); }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; align-items: center; }
+    /* Event icon picker */
+    .icon-picker { display: flex; flex-wrap: wrap; gap: 4px; }
+    .icon-opt { width: 36px; height: 36px; font-size: 1.1rem; background: transparent; border: 1px solid transparent;
+                border-radius: 10px; cursor: pointer; opacity: .55; }
+    .icon-opt:hover { opacity: 1; background: var(--soft); }
+    .icon-opt--selected { opacity: 1; background: var(--soft); border-color: var(--accent); }
+
+    /* ---------- Top bar, welcome and toolbar ---------- */
+    .topbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+    .topbar select { padding: 5px 10px; font-weight: 500; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+    .welcome { margin-top: 12vh; text-align: center; }
+    .welcome input { margin: 14px 0; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+    .welcome__or { margin: 20px 0 8px; }
+    .welcome__privacy { max-width: 440px; margin: 32px auto 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; align-items: center; }
     .toolbar__end { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
 
-    .lang { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
-    .lang select { padding: 3px 8px; font-weight: 700; background: var(--card); border: 2px solid var(--outline); border-radius: 12px; }
-
     /* ---------- On/off switch ---------- */
-    .switch { display: inline-flex; align-items: center; gap: 8px; padding: 0; background: none; border: 0; font-weight: 700; font-size: .88rem; cursor: pointer; }
-    .switch__track { position: relative; width: 42px; height: 24px; border-radius: 99px; background: var(--line); border: 2px solid var(--outline); transition: background .2s; }
-    .switch__thumb { position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card);
-                     border: 2px solid var(--outline); transition: transform .2s; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; padding: 0; background: none; border: 0; font-size: .88rem; font-weight: 500; cursor: pointer; }
+    .switch__track { position: relative; width: 36px; height: 20px; border-radius: 99px; background: var(--line); transition: background .2s; }
+    .switch__thumb { position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; border-radius: 50%;
+                     background: var(--card); box-shadow: 0 1px 2px var(--shadow); transition: transform .2s; }
     .switch[aria-checked="true"] .switch__track { background: var(--accent); }
-    .switch[aria-checked="true"] .switch__thumb { transform: translateX(18px); }
-    [dir="rtl"] .switch[aria-checked="true"] .switch__thumb { transform: translateX(-18px); }
+    .switch[aria-checked="true"] .switch__thumb { transform: translateX(16px); }
+    [dir="rtl"] .switch[aria-checked="true"] .switch__thumb { transform: translateX(-16px); }
 
     /* ---------- Dropdown menus ---------- */
     .menu { position: relative; }
-    .menu__list { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 10; display: flex; flex-direction: column; min-width: 300px;
-                  max-width: calc(100vw - 32px); padding: 6px; background: var(--card); border: 2px solid var(--outline); border-radius: 18px;
-                  box-shadow: 0 4px 0 var(--shadow); }
+    .menu__list { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 10; display: flex; flex-direction: column;
+                  min-width: 300px; max-width: calc(100vw - 32px); padding: 6px; background: var(--card);
+                  border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px var(--shadow); }
     .menu__list--left { inset-inline-end: auto; inset-inline-start: 0; min-width: 240px; }
-    .menu__item { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; text-align: start; font-weight: 700; background: none; border: 0; border-radius: 12px; cursor: pointer; }
+    .menu__item { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; text-align: start; font-weight: 500;
+                  background: none; border: 0; border-radius: 10px; cursor: pointer; }
     .menu__item small { color: var(--mute); font-weight: 400; font-size: .76rem; }
-    .menu__item:hover { background: var(--chip-theme); }
-    .menu__title { margin: 0; padding: 6px 10px 4px; font-weight: 800; font-size: .95rem; white-space: nowrap; }
+    .menu__item:hover { background: var(--soft); }
+    .menu__title { margin: 0; padding: 6px 10px 4px; font-weight: 600; font-size: .95rem; white-space: nowrap; }
     .menu__check { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; font-size: .92rem; cursor: pointer; }
     .menu__check.muted { cursor: default; font-size: .8rem; }
 
     /* ---------- Timeline ---------- */
     .year-row { display: flex; gap: 12px; }
     .year-label { width: 78px; flex: none; text-align: end; }
-    .year-label b { display: block; font-size: 1.1rem; font-weight: 800; }
+    .year-label b { display: block; font-size: 1.05rem; font-weight: 600; }
     .year-label span { font-size: .78rem; color: var(--mute); }
-    .rail { width: 26px; flex: none; position: relative; }
-    .rail::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--line); }
-    .rail__tile { position: absolute; left: 3px; top: 1px; width: 20px; height: 20px; background: var(--card);
-                  border: 2px solid var(--outline); border-radius: 7px; }
-    .year-row--has .rail__tile { background: var(--tile); }
-    .year-content { flex: 1; min-width: 0; padding-bottom: 14px; }
-    .btn-add { padding: 2px 11px; font-weight: 700; font-size: .82rem; color: var(--mute); background: none;
-               border: 2px dashed var(--line); border-radius: 12px; cursor: pointer; }
-    .btn-add:hover { color: var(--ink); border-color: var(--mute); }
-
-    /* ---------- Collapsible years ---------- */
     .year-label--toggle { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
-    .year-label--toggle b span { color: var(--ink); font-size: .8rem; }
+    .year-label--toggle b span { color: var(--accent); font-size: .8rem; }
+    .rail { width: 22px; flex: none; position: relative; }
+    .rail::before { content: ""; position: absolute; inset-inline-start: 10px; top: 0; bottom: 0; width: 1px; background: var(--line); }
+    .rail__dot { position: absolute; inset-inline-start: 5px; top: 7px; width: 11px; height: 11px; border-radius: 50%;
+                 background: var(--bg); border: 1.5px solid var(--accent); }
+    .year-row--has .rail__dot { background: var(--accent); }
+    .year-content { flex: 1; min-width: 0; padding-bottom: 16px; }
+    .btn-add { padding: 2px 11px; font-size: .82rem; color: var(--mute); background: none; border: 1px dashed var(--accent);
+               border-radius: 9px; cursor: pointer; }
+    .btn-add:hover { color: var(--ink); }
     .year-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; margin-bottom: 10px; padding: 8px 12px;
-                    text-align: start; background: var(--chip-theme); border: 2px solid var(--outline); border-radius: 16px; cursor: pointer; }
-    .year-summary__count  { padding: 0 10px; font-weight: 800; font-size: .78rem; background: var(--accent); color: var(--on-accent);
-                            border: 1.5px solid var(--outline); border-radius: 99px; }
-    .year-summary__titles { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; font-weight: 600; }
+                    text-align: start; background: var(--soft); border: 0; border-radius: 12px; cursor: pointer; }
+    .year-summary__count  { padding: 0 10px; font-size: .78rem; font-weight: 600; background: var(--card); border: 1px solid var(--line); border-radius: 99px; }
+    .year-summary__titles { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; font-weight: 500; }
 
     /* ---------- Event card ---------- */
     .event { margin-bottom: 12px; break-inside: avoid; }
-    .event h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.05rem; line-height: 1.25; }
-    .event__month { font-weight: normal; color: var(--mute); font-size: .85rem; }
-    .tile { flex: none; display: grid; place-items: center; width: 34px; height: 34px; font-size: 1.05rem;
-            background: var(--tile); border: 2px solid var(--outline); border-radius: 11px; }
-    .event-section { margin-top: 8px; }
-    .event-section small { display: block; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); font-weight: 800; font-size: .7rem; }
+    .event h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+    .event__month { font-weight: 400; color: var(--mute); font-size: .85rem; }
+    .tile { flex: none; display: grid; place-items: center; width: 32px; height: 32px; font-size: 1rem; background: var(--soft); border-radius: 10px; }
+    .event-section { margin-top: 10px; }
+    .event-section small { display: block; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); font-weight: 600; font-size: .7rem; }
     .event-section p { margin: 0; white-space: pre-wrap; }
 
     /* ---------- Overlay editor and toast ---------- */
     .overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center;
-               padding: 16px; overflow: auto; background: rgba(29, 33, 21, .55); }
+               padding: 16px; overflow: auto; background: rgba(20, 26, 18, .5); }
     .overlay .card { width: 100%; max-width: 560px; margin: auto; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 16px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 18px; }
     .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-             z-index: 30; padding: 8px 16px; font-weight: 700; font-size: .9rem; border-radius: 14px; background: var(--ink); color: var(--bg); }
+             z-index: 30; padding: 8px 16px; font-size: .9rem; font-weight: 500; border-radius: 10px; background: var(--ink); color: var(--bg); }
 
-    /* ---------- Print / PDF ---------- */
+    /* ---------- Print / PDF: always light ---------- */
     @media print {
+      :root { color-scheme: light !important; }
       .no-print { display: none !important; }
-      body { background: #fff; }
       .page { padding: 0; }
     }
   </style>
@@ -221,7 +228,7 @@
         needTitle: 'Ponle un título al evento', imported: 'Copia importada', badFile: 'Archivo no válido',
         needEvents: 'Añade algún evento antes de crear el PDF', pdfFail: 'No se pudo cargar el generador de PDF',
         done: 'Archivo guardado', saveFail: 'No se pudo guardar el archivo', storageFail: 'No se pudo guardar en este navegador. Exporta una copia.',
-        language: 'Idioma', age: (n) => `${n} ${n === 1 ? 'año' : 'años'}`,
+        language: 'Idioma', orImport: 'o recupera una copia guardada', iconL: 'Icono <em>(opcional)</em>', toDark: 'Cambiar a modo oscuro', toLight: 'Cambiar a modo claro', age: (n) => `${n} ${n === 1 ? 'año' : 'años'}`,
         emotions: ['Alegría', 'Gratitud', 'Orgullo', 'Alivio', 'Esperanza', 'Ilusión', 'Entusiasmo', 'Serenidad', 'Satisfacción', 'Admiración', 'Diversión',
           'Tristeza', 'Miedo', 'Rabia', 'Asco', 'Ansiedad', 'Angustia', 'Vergüenza', 'Culpa', 'Celos', 'Envidia', 'Frustración', 'Decepción', 'Soledad', 'Desprecio', 'Resentimiento', 'Arrepentimiento', 'Aburrimiento',
           'Sorpresa', 'Asombro', 'Curiosidad', 'Nostalgia', 'Anticipación', 'Compasión'],
@@ -252,7 +259,7 @@
         needTitle: 'Give the event a title', imported: 'Backup imported', badFile: 'Invalid file',
         needEvents: 'Add at least one event before creating the PDF', pdfFail: 'Could not load the PDF generator',
         done: 'File saved', saveFail: 'Could not save the file', storageFail: 'Could not save in this browser. Export a copy.',
-        language: 'Language', age: (n) => `${n} ${n === 1 ? 'year' : 'years'}`,
+        language: 'Language', orImport: 'or restore a saved backup', iconL: 'Icon <em>(optional)</em>', toDark: 'Switch to dark mode', toLight: 'Switch to light mode', age: (n) => `${n} ${n === 1 ? 'year' : 'years'}`,
         emotions: ['Joy', 'Gratitude', 'Pride', 'Relief', 'Hope', 'Excitement', 'Enthusiasm', 'Serenity', 'Satisfaction', 'Admiration', 'Amusement',
           'Sadness', 'Fear', 'Anger', 'Disgust', 'Anxiety', 'Anguish', 'Shame', 'Guilt', 'Jealousy', 'Envy', 'Frustration', 'Disappointment', 'Loneliness', 'Contempt', 'Resentment', 'Regret', 'Boredom',
           'Surprise', 'Awe', 'Curiosity', 'Nostalgia', 'Anticipation', 'Compassion'],
@@ -283,7 +290,7 @@
         needTitle: 'Donnez un titre à l’événement', imported: 'Sauvegarde importée', badFile: 'Fichier non valide',
         needEvents: 'Ajoutez au moins un événement avant de créer le PDF', pdfFail: 'Impossible de charger le générateur de PDF',
         done: 'Fichier enregistré', saveFail: 'Impossible d’enregistrer le fichier', storageFail: 'Impossible d’enregistrer dans ce navigateur. Exportez une copie.',
-        language: 'Langue', age: (n) => `${n} ${n < 2 ? 'an' : 'ans'}`,
+        language: 'Langue', orImport: 'ou restaurez une sauvegarde', iconL: 'Icône <em>(facultatif)</em>', toDark: 'Passer en mode sombre', toLight: 'Passer en mode clair', age: (n) => `${n} ${n < 2 ? 'an' : 'ans'}`,
         emotions: ['Joie', 'Gratitude', 'Fierté', 'Soulagement', 'Espoir', 'Exaltation', 'Enthousiasme', 'Sérénité', 'Satisfaction', 'Admiration', 'Amusement',
           'Tristesse', 'Peur', 'Colère', 'Dégoût', 'Anxiété', 'Angoisse', 'Honte', 'Culpabilité', 'Jalousie', 'Envie', 'Frustration', 'Déception', 'Solitude', 'Mépris', 'Rancœur', 'Regret', 'Ennui',
           'Surprise', 'Émerveillement', 'Curiosité', 'Nostalgie', 'Anticipation', 'Compassion'],
@@ -314,7 +321,7 @@
         needTitle: 'Dai un titolo all’evento', imported: 'Copia importata', badFile: 'File non valido',
         needEvents: 'Aggiungi almeno un evento prima di creare il PDF', pdfFail: 'Impossibile caricare il generatore di PDF',
         done: 'File salvato', saveFail: 'Impossibile salvare il file', storageFail: 'Impossibile salvare in questo browser. Esporta una copia.',
-        language: 'Lingua', age: (n) => `${n} ${n === 1 ? 'anno' : 'anni'}`,
+        language: 'Lingua', orImport: 'oppure ripristina una copia salvata', iconL: 'Icona <em>(facoltativa)</em>', toDark: 'Passa alla modalità scura', toLight: 'Passa alla modalità chiara', age: (n) => `${n} ${n === 1 ? 'anno' : 'anni'}`,
         emotions: ['Gioia', 'Gratitudine', 'Orgoglio', 'Sollievo', 'Speranza', 'Esaltazione', 'Entusiasmo', 'Serenità', 'Soddisfazione', 'Ammirazione', 'Divertimento',
           'Tristezza', 'Paura', 'Rabbia', 'Disgusto', 'Ansia', 'Angoscia', 'Vergogna', 'Colpa', 'Gelosia', 'Invidia', 'Frustrazione', 'Delusione', 'Solitudine', 'Disprezzo', 'Risentimento', 'Rimpianto', 'Noia',
           'Sorpresa', 'Stupore', 'Curiosità', 'Nostalgia', 'Attesa', 'Compassione'],
@@ -345,7 +352,7 @@
         needTitle: 'Gib dem Ereignis einen Titel', imported: 'Kopie importiert', badFile: 'Ungültige Datei',
         needEvents: 'Füge mindestens ein Ereignis hinzu, bevor du das PDF erstellst', pdfFail: 'PDF-Generator konnte nicht geladen werden',
         done: 'Datei gespeichert', saveFail: 'Datei konnte nicht gespeichert werden', storageFail: 'Speichern in diesem Browser nicht möglich. Exportiere eine Kopie.',
-        language: 'Sprache', age: (n) => `${n} ${n === 1 ? 'Jahr' : 'Jahre'}`,
+        language: 'Sprache', orImport: 'oder stelle eine gespeicherte Kopie wieder her', iconL: 'Symbol <em>(optional)</em>', toDark: 'Zum dunklen Modus wechseln', toLight: 'Zum hellen Modus wechseln', age: (n) => `${n} ${n === 1 ? 'Jahr' : 'Jahre'}`,
         emotions: ['Freude', 'Dankbarkeit', 'Stolz', 'Erleichterung', 'Hoffnung', 'Vorfreude', 'Begeisterung', 'Gelassenheit', 'Zufriedenheit', 'Bewunderung', 'Belustigung',
           'Traurigkeit', 'Furcht', 'Wut', 'Ekel', 'Ängstlichkeit', 'Bedrängnis', 'Scham', 'Schuld', 'Eifersucht', 'Neid', 'Frustration', 'Enttäuschung', 'Einsamkeit', 'Verachtung', 'Groll', 'Bedauern', 'Langeweile',
           'Überraschung', 'Staunen', 'Neugier', 'Nostalgie', 'Erwartung', 'Mitgefühl'],
@@ -376,7 +383,7 @@
         needTitle: 'Dê um título ao evento', imported: 'Cópia importada', badFile: 'Arquivo inválido',
         needEvents: 'Adicione pelo menos um evento antes de criar o PDF', pdfFail: 'Não foi possível carregar o gerador de PDF',
         done: 'Arquivo salvo', saveFail: 'Não foi possível salvar o arquivo', storageFail: 'Não foi possível salvar neste navegador. Exporte uma cópia.',
-        language: 'Idioma', age: (n) => `${n} ${n === 1 ? 'ano' : 'anos'}`,
+        language: 'Idioma', orImport: 'ou recupere uma cópia salva', iconL: 'Ícone <em>(opcional)</em>', toDark: 'Mudar para o modo escuro', toLight: 'Mudar para o modo claro', age: (n) => `${n} ${n === 1 ? 'ano' : 'anos'}`,
         emotions: ['Alegria', 'Gratidão', 'Orgulho', 'Alívio', 'Esperança', 'Empolgação', 'Entusiasmo', 'Serenidade', 'Satisfação', 'Admiração', 'Diversão',
           'Tristeza', 'Medo', 'Raiva', 'Nojo', 'Ansiedade', 'Angústia', 'Vergonha', 'Culpa', 'Ciúme', 'Inveja', 'Frustração', 'Decepção', 'Solidão', 'Desprezo', 'Ressentimento', 'Arrependimento', 'Tédio',
           'Surpresa', 'Assombro', 'Curiosidade', 'Nostalgia', 'Expectativa', 'Compaixão'],
@@ -407,7 +414,7 @@
         needTitle: 'أعطِ الحدث عنوانًا', imported: 'تم استيراد النسخة', badFile: 'ملف غير صالح',
         needEvents: 'أضف حدثًا واحدًا على الأقل قبل إنشاء PDF', pdfFail: 'تعذّر تحميل مولّد PDF',
         done: 'تم حفظ الملف', saveFail: 'تعذّر حفظ الملف', storageFail: 'تعذّر الحفظ في هذا المتصفح. صدِّر نسخة.',
-        language: 'اللغة',
+        language: 'اللغة', orImport: 'أو استعد نسخة محفوظة', iconL: 'أيقونة <em>(اختياري)</em>', toDark: 'التبديل إلى الوضع الداكن', toLight: 'التبديل إلى الوضع الفاتح',
         age: (n) => (n === 1 ? 'سنة واحدة' : n === 2 ? 'سنتان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} سنوات` : `${n} سنة`),
         emotions: ['فرح', 'امتنان', 'فخر', 'ارتياح', 'أمل', 'إثارة', 'حماسة', 'سكينة', 'رضا', 'إعجاب', 'تسلية',
           'حزن', 'خوف', 'غضب', 'اشمئزاز', 'قلق', 'كرب', 'خجل', 'ذنب', 'غيرة', 'حسد', 'إحباط', 'خيبة أمل', 'وحدة', 'ازدراء', 'استياء', 'ندم', 'ملل',
@@ -439,7 +446,7 @@
         needTitle: '请为事件填写标题', imported: '备份已导入', badFile: '文件无效',
         needEvents: '生成 PDF 前请至少添加一个事件', pdfFail: '无法加载 PDF 生成器',
         done: '文件已保存', saveFail: '无法保存文件', storageFail: '无法在此浏览器中保存。请导出备份。',
-        language: '语言', age: (n) => `${n} 岁`,
+        language: '语言', orImport: '或恢复已保存的备份', iconL: '图标 <em>（可选）</em>', toDark: '切换到深色模式', toLight: '切换到浅色模式', age: (n) => `${n} 岁`,
         emotions: ['喜悦', '感激', '自豪', '如释重负', '希望', '兴奋', '热情', '平静', '满足', '钦佩', '有趣',
           '悲伤', '恐惧', '愤怒', '厌恶', '焦虑', '痛苦', '羞耻', '内疚', '嫉妒', '羡慕', '挫败', '失望', '孤独', '轻蔑', '怨恨', '后悔', '无聊',
           '惊讶', '敬畏', '好奇', '怀旧', '期待', '同情'],
@@ -503,6 +510,14 @@
     const monthName = (n, code = lang) => new Intl.DateTimeFormat(localeOf(code), { month: 'long' }).format(new Date(2000, n - 1, 1));
     const emotionName = (id, code = lang) => { const i = EMOTION_IDS.indexOf(id); return i < 0 ? id : I18N[code].emotions[i]; };
 
+    /* Theme: follows the system until the user picks light or dark (saved as state.theme). */
+    const isDark = () => (state.theme ? state.theme === 'dark' : Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches));
+
+    function applyTheme() {
+      if (state.theme) document.documentElement.dataset.theme = state.theme;
+      else delete document.documentElement.dataset.theme;
+    }
+
     function loadState() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { birth: '', events: [] };
@@ -529,13 +544,10 @@
     const formatDate = (iso, code = lang) =>
       new Date(`${iso}T12:00:00`).toLocaleDateString(localeOf(code), { day: 'numeric', month: 'long', year: 'numeric' });
 
-    const TILE_ICONS = ['🍂', '🪶', '📖', '🍅', '📍', '🧶', '🌰'];
-
-    /** Picks a stable palette color (1-7) and icon for any seed, so each year and event keeps its look. */
-    function tileFor(seed) {
-      const n = [...String(seed)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
-      return { color: (n % 7) + 1, icon: TILE_ICONS[n % TILE_ICONS.length] };
-    }
+    /** Default event icon (a calligraphy pen) and the list the user can pick from when writing an event. */
+    const DEFAULT_ICON = '✒️';
+    const ICONS = ['✒️', '🏠', '🎓', '💼', '❤️', '💔', '👶', '🌱', '✈️', '🎂', '🕊️', '🌧️',
+                   '☀️', '🎉', '🏥', '🤝', '📖', '🎵', '🐾', '⚽', '🏆', '🔑', '🕯️', '🌊'];
 
     function showToast(message) {
       const toast = document.createElement('div');
@@ -552,7 +564,14 @@
 
     function renderLanguageSelect() {
       const options = LANGUAGES.map((l) => `<option value="${l.code}" ${l.code === lang ? 'selected' : ''}>${l.name}</option>`).join('');
-      return `<div class="lang no-print"><span aria-hidden="true">🌐</span><select id="lang-select" aria-label="${t('language')}">${options}</select></div>`;
+      const svg = (paths) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+      const sun = svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
+      const moon = svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>');
+      return `
+        <div class="topbar no-print">
+          <button class="icon-btn" data-action="toggle-theme" aria-label="${isDark() ? t('toLight') : t('toDark')}">${isDark() ? sun : moon}</button>
+          <select id="lang-select" aria-label="${t('language')}">${options}</select>
+        </div>`;
     }
 
     function renderWelcome() {
@@ -560,13 +579,15 @@
       return `
         ${renderLanguageSelect()}
         <section class="welcome">
-          <div class="welcome__leaf" aria-hidden="true">🍂</div>
           <h1>${t('title')}</h1>
           <p class="muted">${t('tagline')}</p>
           <label for="birth-input">${t('birthQ')}</label>
           <input type="date" id="birth-input" max="${today}"><br>
           <button class="btn" data-action="start">${t('start')}</button>
-          <p class="muted">${t('privacy')}</p>
+          <p class="welcome__or muted">${t('orImport')}</p>
+          <button class="btn btn--ghost" data-action="import">${t('import')}</button>
+          <input type="file" id="import-file" accept=".json" hidden>
+          <p class="welcome__privacy muted">${t('privacy')}</p>
         </section>`;
     }
 
@@ -686,7 +707,7 @@
       return `
         <div class="year-row ${hasEvents ? 'year-row--has' : ''}">
           ${header}
-          <div class="rail"><span class="rail__tile" style="--tile: var(--t${tileFor(year).color})"></span></div>
+          <div class="rail"><span class="rail__dot"></span></div>
           <div class="year-content">${content}</div>
         </div>`;
     }
@@ -710,12 +731,12 @@
         ...event.themes.map((t) => `<span class="chip chip--theme">#${escapeHtml(t)}</span>`),
       ].join('');
       const month = event.month ? ` <span class="event__month">· ${monthName(event.month)}</span>` : '';
-      const { color, icon } = tileFor(event.id);
+      const icon = event.icon || DEFAULT_ICON;
       const editButton = canEdit
         ? `<div style="margin-top:10px"><button class="btn btn--ghost btn--small" data-action="edit" data-id="${event.id}">${t('edit')}</button></div>` : '';
       return `
         <article class="card event">
-          <h3><span class="tile" style="--tile: var(--t${color})" aria-hidden="true">${icon}</span><span>${escapeHtml(event.title)}${month}</span></h3>
+          <h3><span class="tile" aria-hidden="true">${icon}</span><span>${escapeHtml(event.title)}${month}</span></h3>
           ${section(t('facts'), event.facts)}
           ${section(t('then'), event.feltThen)}
           ${section(t('now'), event.feltNow)}
@@ -751,6 +772,10 @@
       overlay.className = 'overlay';
       overlay.dataset.eventId = event.id;
       overlay.dataset.year = event.year;
+      const selectedIcon = event.icon || DEFAULT_ICON;
+      const iconButtons = ICONS.map((icon) => `
+        <button type="button" class="icon-opt ${icon === selectedIcon ? 'icon-opt--selected' : ''}" data-action="pick-icon"
+                data-icon="${icon}" aria-pressed="${icon === selectedIcon}">${icon}</button>`).join('');
       const monthOptions = ['—', ...Array.from({ length: 12 }, (_, i) => monthName(i + 1))]
         .map((name, i) => `<option value="${i}" ${i === event.month ? 'selected' : ''}>${name}</option>`).join('');
       const emotionChips = renderEmotionPicker(event);
@@ -760,6 +785,8 @@
             <span class="muted">(${formatAge(event.year)})</span></h2>
           <label for="f-title">${t('titleL')}</label>
           <input class="field" id="f-title" value="${escapeHtml(event.title)}">
+          <label>${t('iconL')}</label>
+          <div class="icon-picker">${iconButtons}</div>
           <label for="f-month">${t('monthL')}</label>
           <select class="field" id="f-month">${monthOptions}</select>
           <label for="f-facts">${t('factsL')}</label>
@@ -790,6 +817,7 @@
         id: overlay.dataset.eventId,
         year: Number(overlay.dataset.year),
         title: value('#f-title').trim(),
+        icon: overlay.querySelector('.icon-opt--selected')?.dataset.icon ?? DEFAULT_ICON,
         month: Number(value('#f-month')),
         facts: value('#f-facts'),
         feltThen: value('#f-then'),
@@ -801,7 +829,7 @@
     }
 
     const newEvent = (year) => ({
-      id: `e${Date.now()}`, year, month: 0, title: '', facts: '',
+      id: `e${Date.now()}`, year, icon: DEFAULT_ICON, month: 0, title: '', facts: '',
       feltThen: '', feltNow: '', reflections: '', emotions: [], themes: [],
     });
 
@@ -857,6 +885,7 @@
           const data = JSON.parse(reader.result);
           if (!data.birth || !Array.isArray(data.events)) throw new Error('invalid');
           state = normalize(data);
+          applyTheme();
           applyLanguage();
           saveState();
           render();
@@ -869,7 +898,7 @@
     }
 
     /* ================= PDF export ================= */
-    const PDF_COLORS = { bg: [245, 239, 227], ink: [58, 68, 32], mute: [102, 112, 63], line: [216, 201, 168], accent: [79, 91, 42] };
+    const PDF_COLORS = { bg: [254, 245, 237], ink: [43, 53, 40], mute: [102, 115, 99], line: [211, 228, 205], accent: [96, 120, 92] };
 
     /** Builds a text-based A4 PDF styled like the app (cream paper, rust accents, vertical rail). */
     function buildPdf(JsPdf) {
@@ -959,6 +988,19 @@
       add: (el) => openEditor(newEvent(Number(el.dataset.year)), true),
       edit: (el) => openEditor({ ...state.events.find((e) => e.id === el.dataset.id) }, false),
       'toggle-emotion'(el) { el.setAttribute('aria-pressed', el.classList.toggle('chip--selected')); },
+      'pick-icon'(el) {
+        el.parentElement.querySelectorAll('.icon-opt').forEach((button) => {
+          const isPicked = button === el;
+          button.classList.toggle('icon-opt--selected', isPicked);
+          button.setAttribute('aria-pressed', isPicked);
+        });
+      },
+      'toggle-theme'() {
+        state.theme = isDark() ? 'light' : 'dark';
+        applyTheme();
+        saveState();
+        render();
+      },
       cancel: (el) => el.closest('.overlay').remove(),
       'save-event'(el) {
         const overlay = el.closest('.overlay');
@@ -1052,6 +1094,7 @@
     window.addEventListener('afterprint', () => { ui.printing = false; render(); });
 
     if (window.claude) claude.use('downloads').then((d) => { ui.downloads = d; }).catch(() => {});
+    applyTheme();
     applyLanguage();
     render();
   </script>
