@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Mi línea de vida</title>
+  <meta name="claude:search" content="Aplicación privada para crear una línea de vida cronológica año a año con la edad correspondiente. Cada evento separa hechos, emociones de entonces, emociones de hoy y reflexiones, con etiquetas de emociones y temas. Incluye una vista para compartir con el terapeuta, exportable como HTML o PDF.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+
+  <style>
+    /* ---------- Design tokens. Palette: cream #F5EFE3, olive #4F5B2A, mustard #B8892D, sand #D8C9A8 (the rest are tints of these) ---------- */
+    :root {
+      --bg: #F5EFE3;  --card: #FBF8F0; --bg-top: #F5EFE3; --bg-bottom: #E6DBC0;
+      --ink: #3A4420; --mute: #66703F; --outline: #3A4420; --line: #D8C9A8;
+      --accent: #4F5B2A; --on-accent: #F5EFE3; --chip: #E6DCC0; --chip-theme: #D8C9A8; --danger: #A23B2A;
+      --shadow: rgba(58, 68, 32, .18);
+      --t1: #B8892D; --t2: #4F5B2A; --t3: #D8C9A8; --t4: #D9B567; --t5: #8A9560; --t6: #BDA977; --t7: #E8DDC0;
+      --emo-pos: #BDD29A; --emo-neg: #EAA08C; --emo-neu: #D0CEC6;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #23271A;  --card: #2F3522; --bg-top: #2C3120; --bg-bottom: #1D2115;
+        --ink: #F5EFE3; --mute: #C4BB9D; --outline: #11140B; --line: #4B5236;
+        --accent: #B8892D; --on-accent: #1D2115; --chip: #3C432B; --chip-theme: #5E4D22; --danger: #F0907A;
+        --shadow: rgba(0, 0, 0, .35);
+        --t1: #B8892D; --t2: #6B7A3A; --t3: #8C8062; --t4: #8F6E26; --t5: #5F6B3A; --t6: #7E6F47; --t7: #4B5236;
+        --emo-pos: #4F6A3A; --emo-neg: #8F4A3A; --emo-neu: #5A5A54;
+        color-scheme: dark;
+      }
+    }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    *    { box-sizing: border-box; }
+
+    /* ---------- Base ---------- */
+    body { margin: 0; color: var(--ink); font: 16px/1.55 'Nunito', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+           background: var(--bg-bottom) linear-gradient(180deg, var(--bg-top), var(--bg-bottom)) fixed; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    h1 { font-size: 2rem; font-weight: 800; letter-spacing: -.01em; margin: 0 0 4px; }
+    label { display: block; margin: 10px 0 3px; font-size: .88rem; font-weight: 800; }
+    label em { font-weight: normal; color: var(--mute); }
+    .page  { max-width: 760px; margin: 0 auto; padding: 20px 16px 80px; }
+    .muted { color: var(--mute); font-size: .9rem; }
+    .card  { background: var(--card); border: 2px solid var(--outline); border-radius: 20px; padding: 16px; box-shadow: 0 3px 0 var(--shadow); }
+    .field { width: 100%; padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); }
+    .field:focus { outline: none; border-color: var(--outline); }
+    textarea.field { min-height: 64px; resize: vertical; }
+
+    /* ---------- Buttons and chips ---------- */
+    .btn { padding: 8px 16px; font-weight: 800; cursor: pointer; background: var(--accent); color: var(--on-accent);
+           border: 2px solid var(--outline); border-radius: 14px; box-shadow: 0 3px 0 var(--outline); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--outline); }
+    .btn--ghost  { background: var(--card); color: var(--ink); }
+    .btn--danger { background: var(--card); color: var(--danger); border-color: var(--danger); box-shadow: 0 3px 0 var(--danger); }
+    .btn--small  { padding: 3px 11px; font-size: .85rem; border-radius: 12px; box-shadow: 0 2px 0 var(--outline); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip  { padding: 1px 11px; font: 700 .8rem 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink);
+             background: var(--chip); border: 1.5px solid var(--outline); border-radius: 99px; }
+    .chip--pos { background: var(--emo-pos); }
+    .chip--neg { background: var(--emo-neg); }
+    .chip--neu { background: var(--emo-neu); }
+    .chip--theme { background: var(--chip-theme); }
+
+    /* Emotion picker: unselected = faded, dashed, "+"; selected = solid color, bold, "✓" */
+    .chip--toggle { cursor: pointer; background: transparent; color: var(--mute); border-style: dashed; border-color: var(--mute); }
+    .chip--toggle::before { content: "+ "; }
+    .chip--toggle:hover { color: var(--ink); border-color: var(--outline); }
+    .chip--toggle.chip--selected { color: var(--ink); font-weight: 800; border-style: solid; border-color: var(--outline); box-shadow: 0 2px 0 var(--outline); }
+    .chip--toggle.chip--selected::before { content: "✓ "; }
+    .chip--toggle.chip--selected.chip--pos { background: var(--emo-pos); }
+    .chip--toggle.chip--selected.chip--neg { background: var(--emo-neg); }
+    .chip--toggle.chip--selected.chip--neu { background: var(--emo-neu); }
+    .emotion-group { margin: 12px 0 0; font-weight: 800; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
+    .emotion-chips { margin-top: 5px; }
+
+    /* ---------- Welcome and toolbar ---------- */
+    .welcome { margin-top: 10vh; text-align: center; }
+    .welcome__leaf { display: inline-grid; place-items: center; width: 76px; height: 76px; margin-bottom: 8px; font-size: 2.3rem;
+                     background: var(--t1); border: 3px solid var(--outline); border-radius: 26px; box-shadow: 0 4px 0 var(--outline); }
+    .welcome input { margin: 14px 0; padding: 10px; border: 2px solid var(--outline); border-radius: 12px; background: var(--card); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; align-items: center; }
+    .toolbar__end { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+
+    .lang { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
+    .lang select { padding: 3px 8px; font-weight: 700; background: var(--card); border: 2px solid var(--outline); border-radius: 12px; }
+
+    /* ---------- On/off switch ---------- */
+    .switch { display: inline-flex; align-items: center; gap: 8px; padding: 0; background: none; border: 0; font-weight: 700; font-size: .88rem; cursor: pointer; }
+    .switch__track { position: relative; width: 42px; height: 24px; border-radius: 99px; background: var(--line); border: 2px solid var(--outline); transition: background .2s; }
+    .switch__thumb { position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card);
+                     border: 2px solid var(--outline); transition: transform .2s; }
+    .switch[aria-checked="true"] .switch__track { background: var(--accent); }
+    .switch[aria-checked="true"] .switch__thumb { transform: translateX(18px); }
+    [dir="rtl"] .switch[aria-checked="true"] .switch__thumb { transform: translateX(-18px); }
+
+    /* ---------- Dropdown menus ---------- */
+    .menu { position: relative; }
+    .menu__list { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 10; display: flex; flex-direction: column; min-width: 300px;
+                  max-width: calc(100vw - 32px); padding: 6px; background: var(--card); border: 2px solid var(--outline); border-radius: 18px;
+                  box-shadow: 0 4px 0 var(--shadow); }
+    .menu__list--left { inset-inline-end: auto; inset-inline-start: 0; min-width: 240px; }
+    .menu__item { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; text-align: start; font-weight: 700; background: none; border: 0; border-radius: 12px; cursor: pointer; }
+    .menu__item small { color: var(--mute); font-weight: 400; font-size: .76rem; }
+    .menu__item:hover { background: var(--chip-theme); }
+    .menu__title { margin: 0; padding: 6px 10px 4px; font-weight: 800; font-size: .95rem; white-space: nowrap; }
+    .menu__check { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; font-size: .92rem; cursor: pointer; }
+    .menu__check.muted { cursor: default; font-size: .8rem; }
+
+    /* ---------- Timeline ---------- */
+    .year-row { display: flex; gap: 12px; }
+    .year-label { width: 78px; flex: none; text-align: end; }
+    .year-label b { display: block; font-size: 1.1rem; font-weight: 800; }
+    .year-label span { font-size: .78rem; color: var(--mute); }
+    .rail { width: 26px; flex: none; position: relative; }
+    .rail::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--line); }
+    .rail__tile { position: absolute; left: 3px; top: 1px; width: 20px; height: 20px; background: var(--card);
+                  border: 2px solid var(--outline); border-radius: 7px; }
+    .year-row--has .rail__tile { background: var(--tile); }
+    .year-content { flex: 1; min-width: 0; padding-bottom: 14px; }
+    .btn-add { padding: 2px 11px; font-weight: 700; font-size: .82rem; color: var(--mute); background: none;
+               border: 2px dashed var(--line); border-radius: 12px; cursor: pointer; }
+    .btn-add:hover { color: var(--ink); border-color: var(--mute); }
+
+    /* ---------- Collapsible years ---------- */
+    .year-label--toggle { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+    .year-label--toggle b span { color: var(--ink); font-size: .8rem; }
+    .year-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; margin-bottom: 10px; padding: 8px 12px;
+                    text-align: start; background: var(--chip-theme); border: 2px solid var(--outline); border-radius: 16px; cursor: pointer; }
+    .year-summary__count  { padding: 0 10px; font-weight: 800; font-size: .78rem; background: var(--accent); color: var(--on-accent);
+                            border: 1.5px solid var(--outline); border-radius: 99px; }
+    .year-summary__titles { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; font-weight: 600; }
+
+    /* ---------- Event card ---------- */
+    .event { margin-bottom: 12px; break-inside: avoid; }
+    .event h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.05rem; line-height: 1.25; }
+    .event__month { font-weight: normal; color: var(--mute); font-size: .85rem; }
+    .tile { flex: none; display: grid; place-items: center; width: 34px; height: 34px; font-size: 1.05rem;
+            background: var(--tile); border: 2px solid var(--outline); border-radius: 11px; }
+    .event-section { margin-top: 8px; }
+    .event-section small { display: block; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); font-weight: 800; font-size: .7rem; }
+    .event-section p { margin: 0; white-space: pre-wrap; }
+
+    /* ---------- Overlay editor and toast ---------- */
+    .overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center;
+               padding: 16px; overflow: auto; background: rgba(29, 33, 21, .55); }
+    .overlay .card { width: 100%; max-width: 560px; margin: auto; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 16px; }
+    .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+             z-index: 30; padding: 8px 16px; font-weight: 700; font-size: .9rem; border-radius: 14px; background: var(--ink); color: var(--bg); }
+
+    /* ---------- Print / PDF ---------- */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .page { padding: 0; }
+    }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Empty in the app. Filled in the standalone export: its presence switches the app to read-only mode. -->
+  <script id="seed-data" type="application/json"></script>
+</head>
+<body>
+  <main class="page" id="app"></main>
+
+  <script>
+    'use strict';
+
+    /* ================= Constants ================= */
+    const STORAGE_KEY = 'linea-de-vida-v1';
+    /** Emotion ids in the strict sense, grouped by valence. Data stores ids, so changing language never breaks them. */
+    const EMOTIONS = {
+      positive: ['joy', 'gratitude', 'pride', 'relief', 'hope', 'excitement', 'enthusiasm', 'serenity', 'satisfaction', 'admiration', 'amusement'],
+      negative: ['sadness', 'fear', 'anger', 'disgust', 'anxiety', 'anguish', 'shame', 'guilt', 'jealousy', 'envy',
+                 'frustration', 'disappointment', 'loneliness', 'contempt', 'resentment', 'regret', 'boredom'],
+      neutral:  ['surprise', 'awe', 'curiosity', 'nostalgia', 'anticipation', 'compassion'],
+    };
+    const EMOTION_IDS = Object.values(EMOTIONS).flat(); // same order as the `emotions` array of every language
+    const VALENCE_CLASS = { positive: 'pos', negative: 'neg', neutral: 'neu' };
+    const valenceOf = (id) => Object.keys(EMOTIONS).find((v) => EMOTIONS[v].includes(id)) ?? 'neutral';
+
+    const LANGUAGES = [
+      { code: 'es', name: 'Español',   locale: 'es' },
+      { code: 'en', name: 'English',   locale: 'en' },
+      { code: 'fr', name: 'Français',  locale: 'fr' },
+      { code: 'it', name: 'Italiano',  locale: 'it' },
+      { code: 'de', name: 'Deutsch',   locale: 'de' },
+      { code: 'pt', name: 'Português', locale: 'pt-BR' },
+      { code: 'ar', name: 'العربية',   locale: 'ar', rtl: true },
+      { code: 'zh', name: '中文',       locale: 'zh-CN' },
+    ];
+    const PDF_LANGS = ['es', 'en', 'fr', 'it', 'de', 'pt']; // the built-in PDF font only covers Latin scripts
+
+    /** UI texts per language. Values may be functions of a number (plurals). `emotions` follows EMOTION_IDS order. */
+    const I18N = {
+      es: {
+        title: 'Mi línea de vida', tagline: 'Un espacio para ordenar tu historia, año a año, y volver a ella con calma.',
+        birthQ: '¿Cuál es tu fecha de nacimiento?', start: 'Empezar',
+        privacy: 'Todo se guarda solo en este navegador de tu dispositivo. Nada se envía a ningún sitio. Si borras los datos del navegador se perderá, así que exporta una copia de vez en cuando.',
+        badDate: 'Introduce una fecha válida', born: 'Nacimiento', ageNote: 'La edad indicada es la que cumples ese año.',
+        changeDate: 'Cambiar fecha', allThemes: 'Todos los temas', themesN: 'Temas ({n})',
+        themesHint: 'Se muestran los eventos que tengan todos los temas marcados.',
+        noThemes: 'Aún no hay temas. Añade alguno al editar un evento.', clear: 'Quitar filtros',
+        shareView: 'Vista para compartir', back: '← Volver a editar', print: 'Imprimir / guardar como PDF',
+        collapse: 'Colapsar años', import: 'Importar', export: 'Exportar', menuTitle: 'Guarda o comparte tu línea de vida',
+        htmlT: 'Versión para tu terapeuta (.html)', htmlS: 'Se abre en cualquier navegador y desde ahí puede guardarse como PDF',
+        pdfT: 'PDF (.pdf)', pdfS: 'Documento listo para enviar o imprimir, con el aspecto de la app',
+        mdT: 'Texto (.md)', mdS: 'Tu línea de vida en texto simple, fácil de leer o pegar',
+        jsonT: 'Copia de seguridad (.json)', jsonS: 'Para guardarla tú o recuperarla con «Importar»',
+        addEvent: '+ añadir evento', events: (n) => `${n} ${n === 1 ? 'evento' : 'eventos'}`, edit: 'Editar',
+        facts: 'Hechos', then: 'Lo que sentí entonces', now: 'Lo que siento hoy', reflect: 'Reflexiones',
+        newEv: 'Nuevo evento', editEv: 'Editar evento', titleL: 'Título', monthL: 'Mes <em>(opcional)</em>',
+        factsL: 'Hechos <em>(qué ocurrió, de forma objetiva)</em>', thenL: 'Lo que sentí entonces', nowL: 'Lo que siento hoy al recordarlo',
+        reflectL: 'Reflexiones <em>(ideas, preguntas, algo para hablar en terapia)</em>',
+        emoLabel: 'Emociones', emoHint: 'Toca una emoción para seleccionarla o quitarla. Las seleccionadas llevan ✓.',
+        themesL: 'Temas recurrentes <em>(separados por comas, p. ej. familia, pérdida)</em>', themesLabel: 'Temas',
+        del: 'Eliminar', delConfirm: 'Pulsa de nuevo para confirmar', cancel: 'Cancelar', save: 'Guardar',
+        pos: 'Positivas', neg: 'Negativas', neu: 'Neutras',
+        needTitle: 'Ponle un título al evento', imported: 'Copia importada', badFile: 'Archivo no válido',
+        needEvents: 'Añade algún evento antes de crear el PDF', pdfFail: 'No se pudo cargar el generador de PDF',
+        done: 'Archivo guardado', saveFail: 'No se pudo guardar el archivo', storageFail: 'No se pudo guardar en este navegador. Exporta una copia.',
+        language: 'Idioma', age: (n) => `${n} ${n === 1 ? 'año' : 'años'}`,
+        emotions: ['Alegría', 'Gratitud', 'Orgullo', 'Alivio', 'Esperanza', 'Ilusión', 'Entusiasmo', 'Serenidad', 'Satisfacción', 'Admiración', 'Diversión',
+          'Tristeza', 'Miedo', 'Rabia', 'Asco', 'Ansiedad', 'Angustia', 'Vergüenza', 'Culpa', 'Celos', 'Envidia', 'Frustración', 'Decepción', 'Soledad', 'Desprecio', 'Resentimiento', 'Arrepentimiento', 'Aburrimiento',
+          'Sorpresa', 'Asombro', 'Curiosidad', 'Nostalgia', 'Anticipación', 'Compasión'],
+      },
+      en: {
+        title: 'My life timeline', tagline: 'A space to organize your story, year by year, and return to it calmly.',
+        birthQ: 'What is your date of birth?', start: 'Start',
+        privacy: 'Everything is saved only in this browser on your device. Nothing is sent anywhere. If you clear your browser data it will be lost, so export a copy from time to time.',
+        badDate: 'Enter a valid date', born: 'Born', ageNote: 'The age shown is the one you turn that year.',
+        changeDate: 'Change date', allThemes: 'All themes', themesN: 'Themes ({n})',
+        themesHint: 'Shows events that have all the checked themes.',
+        noThemes: 'No themes yet. Add some when editing an event.', clear: 'Clear filters',
+        shareView: 'Share view', back: '← Back to editing', print: 'Print / save as PDF',
+        collapse: 'Collapse years', import: 'Import', export: 'Export', menuTitle: 'Save or share your life timeline',
+        htmlT: 'Version for your therapist (.html)', htmlS: 'Opens in any browser and can be saved as PDF from there',
+        pdfT: 'PDF (.pdf)', pdfS: 'Ready to send or print, styled like the app',
+        mdT: 'Text (.md)', mdS: 'Your timeline as plain text, easy to read or paste',
+        jsonT: 'Backup (.json)', jsonS: 'To keep it yourself or restore it with “Import”',
+        addEvent: '+ add event', events: (n) => `${n} ${n === 1 ? 'event' : 'events'}`, edit: 'Edit',
+        facts: 'Facts', then: 'How I felt then', now: 'How I feel today', reflect: 'Reflections',
+        newEv: 'New event', editEv: 'Edit event', titleL: 'Title', monthL: 'Month <em>(optional)</em>',
+        factsL: 'Facts <em>(what happened, objectively)</em>', thenL: 'How I felt then', nowL: 'How I feel today when I remember it',
+        reflectL: 'Reflections <em>(ideas, questions, something to talk about in therapy)</em>',
+        emoLabel: 'Emotions', emoHint: 'Tap an emotion to select or remove it. Selected ones show ✓.',
+        themesL: 'Recurring themes <em>(comma-separated, e.g. family, loss)</em>', themesLabel: 'Themes',
+        del: 'Delete', delConfirm: 'Tap again to confirm', cancel: 'Cancel', save: 'Save',
+        pos: 'Positive', neg: 'Negative', neu: 'Neutral',
+        needTitle: 'Give the event a title', imported: 'Backup imported', badFile: 'Invalid file',
+        needEvents: 'Add at least one event before creating the PDF', pdfFail: 'Could not load the PDF generator',
+        done: 'File saved', saveFail: 'Could not save the file', storageFail: 'Could not save in this browser. Export a copy.',
+        language: 'Language', age: (n) => `${n} ${n === 1 ? 'year' : 'years'}`,
+        emotions: ['Joy', 'Gratitude', 'Pride', 'Relief', 'Hope', 'Excitement', 'Enthusiasm', 'Serenity', 'Satisfaction', 'Admiration', 'Amusement',
+          'Sadness', 'Fear', 'Anger', 'Disgust', 'Anxiety', 'Anguish', 'Shame', 'Guilt', 'Jealousy', 'Envy', 'Frustration', 'Disappointment', 'Loneliness', 'Contempt', 'Resentment', 'Regret', 'Boredom',
+          'Surprise', 'Awe', 'Curiosity', 'Nostalgia', 'Anticipation', 'Compassion'],
+      },
+      fr: {
+        title: 'Ma ligne de vie', tagline: 'Un espace pour ordonner votre histoire, année après année, et y revenir en douceur.',
+        birthQ: 'Quelle est votre date de naissance ?', start: 'Commencer',
+        privacy: 'Tout est enregistré uniquement dans ce navigateur, sur votre appareil. Rien n’est envoyé ailleurs. Si vous effacez les données du navigateur, tout sera perdu : pensez à exporter une copie de temps en temps.',
+        badDate: 'Saisissez une date valide', born: 'Naissance', ageNote: 'L’âge indiqué est celui que vous atteignez cette année-là.',
+        changeDate: 'Modifier la date', allThemes: 'Tous les thèmes', themesN: 'Thèmes ({n})',
+        themesHint: 'Affiche les événements qui ont tous les thèmes cochés.',
+        noThemes: 'Aucun thème pour le moment. Ajoutez-en en modifiant un événement.', clear: 'Effacer les filtres',
+        shareView: 'Vue à partager', back: '← Retour à l’édition', print: 'Imprimer / enregistrer en PDF',
+        collapse: 'Replier les années', import: 'Importer', export: 'Exporter', menuTitle: 'Enregistrez ou partagez votre ligne de vie',
+        htmlT: 'Version pour votre thérapeute (.html)', htmlS: 'S’ouvre dans n’importe quel navigateur et peut être enregistrée en PDF',
+        pdfT: 'PDF (.pdf)', pdfS: 'Prêt à envoyer ou à imprimer, dans le style de l’application',
+        mdT: 'Texte (.md)', mdS: 'Votre ligne de vie en texte simple, facile à lire ou à coller',
+        jsonT: 'Sauvegarde (.json)', jsonS: 'Pour la garder ou la restaurer avec « Importer »',
+        addEvent: '+ ajouter un événement', events: (n) => `${n} ${n < 2 ? 'événement' : 'événements'}`, edit: 'Modifier',
+        facts: 'Faits', then: 'Ce que je ressentais alors', now: 'Ce que je ressens aujourd’hui', reflect: 'Réflexions',
+        newEv: 'Nouvel événement', editEv: 'Modifier l’événement', titleL: 'Titre', monthL: 'Mois <em>(facultatif)</em>',
+        factsL: 'Faits <em>(ce qui s’est passé, de façon objective)</em>', thenL: 'Ce que je ressentais alors', nowL: 'Ce que je ressens aujourd’hui en m’en souvenant',
+        reflectL: 'Réflexions <em>(idées, questions, sujets à aborder en thérapie)</em>',
+        emoLabel: 'Émotions', emoHint: 'Touchez une émotion pour la sélectionner ou la retirer. Les émotions sélectionnées portent ✓.',
+        themesL: 'Thèmes récurrents <em>(séparés par des virgules, ex. famille, perte)</em>', themesLabel: 'Thèmes',
+        del: 'Supprimer', delConfirm: 'Touchez à nouveau pour confirmer', cancel: 'Annuler', save: 'Enregistrer',
+        pos: 'Positives', neg: 'Négatives', neu: 'Neutres',
+        needTitle: 'Donnez un titre à l’événement', imported: 'Sauvegarde importée', badFile: 'Fichier non valide',
+        needEvents: 'Ajoutez au moins un événement avant de créer le PDF', pdfFail: 'Impossible de charger le générateur de PDF',
+        done: 'Fichier enregistré', saveFail: 'Impossible d’enregistrer le fichier', storageFail: 'Impossible d’enregistrer dans ce navigateur. Exportez une copie.',
+        language: 'Langue', age: (n) => `${n} ${n < 2 ? 'an' : 'ans'}`,
+        emotions: ['Joie', 'Gratitude', 'Fierté', 'Soulagement', 'Espoir', 'Exaltation', 'Enthousiasme', 'Sérénité', 'Satisfaction', 'Admiration', 'Amusement',
+          'Tristesse', 'Peur', 'Colère', 'Dégoût', 'Anxiété', 'Angoisse', 'Honte', 'Culpabilité', 'Jalousie', 'Envie', 'Frustration', 'Déception', 'Solitude', 'Mépris', 'Rancœur', 'Regret', 'Ennui',
+          'Surprise', 'Émerveillement', 'Curiosité', 'Nostalgie', 'Anticipation', 'Compassion'],
+      },
+      it: {
+        title: 'La mia linea della vita', tagline: 'Uno spazio per mettere in ordine la tua storia, anno dopo anno, e tornarci con calma.',
+        birthQ: 'Qual è la tua data di nascita?', start: 'Inizia',
+        privacy: 'Tutto viene salvato solo in questo browser, sul tuo dispositivo. Non viene inviato nulla da nessuna parte. Se cancelli i dati del browser andranno persi, quindi esporta una copia di tanto in tanto.',
+        badDate: 'Inserisci una data valida', born: 'Nascita', ageNote: 'L’età indicata è quella che compi in quell’anno.',
+        changeDate: 'Cambia data', allThemes: 'Tutti i temi', themesN: 'Temi ({n})',
+        themesHint: 'Mostra gli eventi che hanno tutti i temi selezionati.',
+        noThemes: 'Ancora nessun tema. Aggiungine modificando un evento.', clear: 'Rimuovi filtri',
+        shareView: 'Vista da condividere', back: '← Torna alla modifica', print: 'Stampa / salva come PDF',
+        collapse: 'Comprimi gli anni', import: 'Importa', export: 'Esporta', menuTitle: 'Salva o condividi la tua linea della vita',
+        htmlT: 'Versione per il tuo terapeuta (.html)', htmlS: 'Si apre in qualsiasi browser e da lì si può salvare come PDF',
+        pdfT: 'PDF (.pdf)', pdfS: 'Pronto da inviare o stampare, nello stile dell’app',
+        mdT: 'Testo (.md)', mdS: 'La tua linea della vita in testo semplice, facile da leggere o incollare',
+        jsonT: 'Copia di sicurezza (.json)', jsonS: 'Per conservarla tu o ripristinarla con «Importa»',
+        addEvent: '+ aggiungi evento', events: (n) => `${n} ${n === 1 ? 'evento' : 'eventi'}`, edit: 'Modifica',
+        facts: 'Fatti', then: 'Cosa provavo allora', now: 'Cosa provo oggi', reflect: 'Riflessioni',
+        newEv: 'Nuovo evento', editEv: 'Modifica evento', titleL: 'Titolo', monthL: 'Mese <em>(facoltativo)</em>',
+        factsL: 'Fatti <em>(cosa è successo, in modo oggettivo)</em>', thenL: 'Cosa provavo allora', nowL: 'Cosa provo oggi ricordandolo',
+        reflectL: 'Riflessioni <em>(idee, domande, qualcosa da affrontare in terapia)</em>',
+        emoLabel: 'Emozioni', emoHint: 'Tocca un’emozione per selezionarla o rimuoverla. Quelle selezionate hanno ✓.',
+        themesL: 'Temi ricorrenti <em>(separati da virgole, es. famiglia, perdita)</em>', themesLabel: 'Temi',
+        del: 'Elimina', delConfirm: 'Tocca di nuovo per confermare', cancel: 'Annulla', save: 'Salva',
+        pos: 'Positive', neg: 'Negative', neu: 'Neutre',
+        needTitle: 'Dai un titolo all’evento', imported: 'Copia importata', badFile: 'File non valido',
+        needEvents: 'Aggiungi almeno un evento prima di creare il PDF', pdfFail: 'Impossibile caricare il generatore di PDF',
+        done: 'File salvato', saveFail: 'Impossibile salvare il file', storageFail: 'Impossibile salvare in questo browser. Esporta una copia.',
+        language: 'Lingua', age: (n) => `${n} ${n === 1 ? 'anno' : 'anni'}`,
+        emotions: ['Gioia', 'Gratitudine', 'Orgoglio', 'Sollievo', 'Speranza', 'Esaltazione', 'Entusiasmo', 'Serenità', 'Soddisfazione', 'Ammirazione', 'Divertimento',
+          'Tristezza', 'Paura', 'Rabbia', 'Disgusto', 'Ansia', 'Angoscia', 'Vergogna', 'Colpa', 'Gelosia', 'Invidia', 'Frustrazione', 'Delusione', 'Solitudine', 'Disprezzo', 'Risentimento', 'Rimpianto', 'Noia',
+          'Sorpresa', 'Stupore', 'Curiosità', 'Nostalgia', 'Attesa', 'Compassione'],
+      },
+      de: {
+        title: 'Meine Lebenslinie', tagline: 'Ein Raum, um deine Geschichte Jahr für Jahr zu ordnen und in Ruhe darauf zurückzukommen.',
+        birthQ: 'Wann bist du geboren?', start: 'Los geht’s',
+        privacy: 'Alles wird nur in diesem Browser auf deinem Gerät gespeichert. Es wird nichts irgendwohin gesendet. Wenn du die Browserdaten löschst, gehen sie verloren – exportiere daher ab und zu eine Kopie.',
+        badDate: 'Bitte ein gültiges Datum eingeben', born: 'Geburt', ageNote: 'Das angezeigte Alter ist das, das du in diesem Jahr erreichst.',
+        changeDate: 'Datum ändern', allThemes: 'Alle Themen', themesN: 'Themen ({n})',
+        themesHint: 'Zeigt Ereignisse, die alle markierten Themen haben.',
+        noThemes: 'Noch keine Themen. Füge welche beim Bearbeiten eines Ereignisses hinzu.', clear: 'Filter entfernen',
+        shareView: 'Ansicht zum Teilen', back: '← Zurück zum Bearbeiten', print: 'Drucken / als PDF speichern',
+        collapse: 'Jahre einklappen', import: 'Importieren', export: 'Exportieren', menuTitle: 'Speichere oder teile deine Lebenslinie',
+        htmlT: 'Version für die Therapie (.html)', htmlS: 'Öffnet sich in jedem Browser und lässt sich von dort als PDF speichern',
+        pdfT: 'PDF (.pdf)', pdfS: 'Fertig zum Versenden oder Drucken, im Stil der App',
+        mdT: 'Text (.md)', mdS: 'Deine Lebenslinie als einfacher Text, leicht zu lesen oder einzufügen',
+        jsonT: 'Sicherungskopie (.json)', jsonS: 'Zum Aufbewahren oder Wiederherstellen mit „Importieren“',
+        addEvent: '+ Ereignis hinzufügen', events: (n) => `${n} ${n === 1 ? 'Ereignis' : 'Ereignisse'}`, edit: 'Bearbeiten',
+        facts: 'Fakten', then: 'Was ich damals fühlte', now: 'Was ich heute fühle', reflect: 'Reflexionen',
+        newEv: 'Neues Ereignis', editEv: 'Ereignis bearbeiten', titleL: 'Titel', monthL: 'Monat <em>(optional)</em>',
+        factsL: 'Fakten <em>(was geschah, sachlich)</em>', thenL: 'Was ich damals fühlte', nowL: 'Was ich heute fühle, wenn ich daran denke',
+        reflectL: 'Reflexionen <em>(Gedanken, Fragen, etwas für die Therapie)</em>',
+        emoLabel: 'Emotionen', emoHint: 'Tippe auf eine Emotion, um sie auszuwählen oder zu entfernen. Ausgewählte zeigen ✓.',
+        themesL: 'Wiederkehrende Themen <em>(durch Kommas getrennt, z. B. Familie, Verlust)</em>', themesLabel: 'Themen',
+        del: 'Löschen', delConfirm: 'Zum Bestätigen erneut tippen', cancel: 'Abbrechen', save: 'Speichern',
+        pos: 'Positiv', neg: 'Negativ', neu: 'Neutral',
+        needTitle: 'Gib dem Ereignis einen Titel', imported: 'Kopie importiert', badFile: 'Ungültige Datei',
+        needEvents: 'Füge mindestens ein Ereignis hinzu, bevor du das PDF erstellst', pdfFail: 'PDF-Generator konnte nicht geladen werden',
+        done: 'Datei gespeichert', saveFail: 'Datei konnte nicht gespeichert werden', storageFail: 'Speichern in diesem Browser nicht möglich. Exportiere eine Kopie.',
+        language: 'Sprache', age: (n) => `${n} ${n === 1 ? 'Jahr' : 'Jahre'}`,
+        emotions: ['Freude', 'Dankbarkeit', 'Stolz', 'Erleichterung', 'Hoffnung', 'Vorfreude', 'Begeisterung', 'Gelassenheit', 'Zufriedenheit', 'Bewunderung', 'Belustigung',
+          'Traurigkeit', 'Furcht', 'Wut', 'Ekel', 'Ängstlichkeit', 'Bedrängnis', 'Scham', 'Schuld', 'Eifersucht', 'Neid', 'Frustration', 'Enttäuschung', 'Einsamkeit', 'Verachtung', 'Groll', 'Bedauern', 'Langeweile',
+          'Überraschung', 'Staunen', 'Neugier', 'Nostalgie', 'Erwartung', 'Mitgefühl'],
+      },
+      pt: {
+        title: 'Minha linha da vida', tagline: 'Um espaço para organizar a sua história, ano a ano, e voltar a ela com calma.',
+        birthQ: 'Qual é a sua data de nascimento?', start: 'Começar',
+        privacy: 'Tudo é salvo apenas neste navegador, no seu dispositivo. Nada é enviado para lugar nenhum. Se você apagar os dados do navegador, tudo será perdido; por isso, exporte uma cópia de vez em quando.',
+        badDate: 'Insira uma data válida', born: 'Nascimento', ageNote: 'A idade indicada é a que você completa nesse ano.',
+        changeDate: 'Alterar data', allThemes: 'Todos os temas', themesN: 'Temas ({n})',
+        themesHint: 'Mostra os eventos que têm todos os temas marcados.',
+        noThemes: 'Ainda não há temas. Adicione alguns ao editar um evento.', clear: 'Remover filtros',
+        shareView: 'Visão para compartilhar', back: '← Voltar à edição', print: 'Imprimir / salvar como PDF',
+        collapse: 'Recolher anos', import: 'Importar', export: 'Exportar', menuTitle: 'Salve ou compartilhe sua linha da vida',
+        htmlT: 'Versão para o seu terapeuta (.html)', htmlS: 'Abre em qualquer navegador e pode ser salva como PDF a partir dali',
+        pdfT: 'PDF (.pdf)', pdfS: 'Pronto para enviar ou imprimir, com o visual do app',
+        mdT: 'Texto (.md)', mdS: 'Sua linha da vida em texto simples, fácil de ler ou colar',
+        jsonT: 'Cópia de segurança (.json)', jsonS: 'Para guardá-la ou recuperá-la com «Importar»',
+        addEvent: '+ adicionar evento', events: (n) => `${n} ${n === 1 ? 'evento' : 'eventos'}`, edit: 'Editar',
+        facts: 'Fatos', then: 'O que senti na época', now: 'O que sinto hoje', reflect: 'Reflexões',
+        newEv: 'Novo evento', editEv: 'Editar evento', titleL: 'Título', monthL: 'Mês <em>(opcional)</em>',
+        factsL: 'Fatos <em>(o que aconteceu, de forma objetiva)</em>', thenL: 'O que senti na época', nowL: 'O que sinto hoje ao lembrar',
+        reflectL: 'Reflexões <em>(ideias, perguntas, algo para falar na terapia)</em>',
+        emoLabel: 'Emoções', emoHint: 'Toque em uma emoção para selecioná-la ou removê-la. As selecionadas têm ✓.',
+        themesL: 'Temas recorrentes <em>(separados por vírgulas, ex.: família, perda)</em>', themesLabel: 'Temas',
+        del: 'Excluir', delConfirm: 'Toque novamente para confirmar', cancel: 'Cancelar', save: 'Salvar',
+        pos: 'Positivas', neg: 'Negativas', neu: 'Neutras',
+        needTitle: 'Dê um título ao evento', imported: 'Cópia importada', badFile: 'Arquivo inválido',
+        needEvents: 'Adicione pelo menos um evento antes de criar o PDF', pdfFail: 'Não foi possível carregar o gerador de PDF',
+        done: 'Arquivo salvo', saveFail: 'Não foi possível salvar o arquivo', storageFail: 'Não foi possível salvar neste navegador. Exporte uma cópia.',
+        language: 'Idioma', age: (n) => `${n} ${n === 1 ? 'ano' : 'anos'}`,
+        emotions: ['Alegria', 'Gratidão', 'Orgulho', 'Alívio', 'Esperança', 'Empolgação', 'Entusiasmo', 'Serenidade', 'Satisfação', 'Admiração', 'Diversão',
+          'Tristeza', 'Medo', 'Raiva', 'Nojo', 'Ansiedade', 'Angústia', 'Vergonha', 'Culpa', 'Ciúme', 'Inveja', 'Frustração', 'Decepção', 'Solidão', 'Desprezo', 'Ressentimento', 'Arrependimento', 'Tédio',
+          'Surpresa', 'Assombro', 'Curiosidade', 'Nostalgia', 'Expectativa', 'Compaixão'],
+      },
+      ar: {
+        title: 'خط حياتي', tagline: 'مساحة لترتيب قصتك سنةً بعد سنة، والعودة إليها بهدوء.',
+        birthQ: 'ما هو تاريخ ميلادك؟', start: 'ابدأ',
+        privacy: 'يُحفظ كل شيء في هذا المتصفح على جهازك فقط، ولا يُرسل أي شيء إلى أي مكان. إذا مسحت بيانات المتصفح فستُفقد، لذا صدِّر نسخة بين الحين والآخر.',
+        badDate: 'أدخل تاريخًا صحيحًا', born: 'الميلاد', ageNote: 'العمر المذكور هو العمر الذي تبلغه في تلك السنة.',
+        changeDate: 'تغيير التاريخ', allThemes: 'كل المواضيع', themesN: 'المواضيع ({n})',
+        themesHint: 'تُعرض الأحداث التي تحمل كل المواضيع المحددة.',
+        noThemes: 'لا توجد مواضيع بعد. أضف بعضها عند تعديل حدث.', clear: 'إزالة الفلاتر',
+        shareView: 'عرض للمشاركة', back: '→ العودة إلى التعديل', print: 'طباعة / حفظ بصيغة PDF',
+        collapse: 'طيّ السنوات', import: 'استيراد', export: 'تصدير', menuTitle: 'احفظ خط حياتك أو شاركه',
+        htmlT: 'نسخة للمعالج النفسي (.html)', htmlS: 'تُفتح في أي متصفح ويمكن حفظها بصيغة PDF',
+        pdfT: 'PDF (.pdf)', pdfS: 'جاهز للإرسال أو الطباعة بتصميم التطبيق',
+        mdT: 'نص (.md)', mdS: 'خط حياتك كنص بسيط يسهل قراءته أو لصقه',
+        jsonT: 'نسخة احتياطية (.json)', jsonS: 'للاحتفاظ بها أو استعادتها عبر «استيراد»',
+        addEvent: '+ إضافة حدث', events: (n) => `الأحداث: ${n}`, edit: 'تعديل',
+        facts: 'الوقائع', then: 'ما شعرتُ به حينها', now: 'ما أشعر به اليوم', reflect: 'تأملات',
+        newEv: 'حدث جديد', editEv: 'تعديل الحدث', titleL: 'العنوان', monthL: 'الشهر <em>(اختياري)</em>',
+        factsL: 'الوقائع <em>(ما حدث، بموضوعية)</em>', thenL: 'ما شعرتُ به حينها', nowL: 'ما أشعر به اليوم عند تذكّره',
+        reflectL: 'تأملات <em>(أفكار وأسئلة وما تودّ مناقشته في العلاج)</em>',
+        emoLabel: 'المشاعر', emoHint: 'المس شعورًا لتحديده أو إزالته. المشاعر المحددة تحمل علامة ✓.',
+        themesL: 'مواضيع متكررة <em>(مفصولة بفواصل، مثل: العائلة، الفقد)</em>', themesLabel: 'المواضيع',
+        del: 'حذف', delConfirm: 'المس مرة أخرى للتأكيد', cancel: 'إلغاء', save: 'حفظ',
+        pos: 'إيجابية', neg: 'سلبية', neu: 'محايدة',
+        needTitle: 'أعطِ الحدث عنوانًا', imported: 'تم استيراد النسخة', badFile: 'ملف غير صالح',
+        needEvents: 'أضف حدثًا واحدًا على الأقل قبل إنشاء PDF', pdfFail: 'تعذّر تحميل مولّد PDF',
+        done: 'تم حفظ الملف', saveFail: 'تعذّر حفظ الملف', storageFail: 'تعذّر الحفظ في هذا المتصفح. صدِّر نسخة.',
+        language: 'اللغة',
+        age: (n) => (n === 1 ? 'سنة واحدة' : n === 2 ? 'سنتان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} سنوات` : `${n} سنة`),
+        emotions: ['فرح', 'امتنان', 'فخر', 'ارتياح', 'أمل', 'إثارة', 'حماسة', 'سكينة', 'رضا', 'إعجاب', 'تسلية',
+          'حزن', 'خوف', 'غضب', 'اشمئزاز', 'قلق', 'كرب', 'خجل', 'ذنب', 'غيرة', 'حسد', 'إحباط', 'خيبة أمل', 'وحدة', 'ازدراء', 'استياء', 'ندم', 'ملل',
+          'دهشة', 'انبهار', 'فضول', 'حنين', 'ترقّب', 'تعاطف'],
+      },
+      zh: {
+        title: '我的人生时间线', tagline: '一个按年份梳理人生故事、并能安心回顾的空间。',
+        birthQ: '你的出生日期是？', start: '开始',
+        privacy: '所有内容仅保存在你设备上的此浏览器中，不会发送到任何地方。清除浏览器数据会导致内容丢失，请定期导出备份。',
+        badDate: '请输入有效日期', born: '出生', ageNote: '所示年龄为当年到达的年龄。',
+        changeDate: '修改日期', allThemes: '所有主题', themesN: '主题（{n}）',
+        themesHint: '仅显示同时包含所有已勾选主题的事件。',
+        noThemes: '暂无主题。编辑事件时可添加。', clear: '清除筛选',
+        shareView: '分享视图', back: '← 返回编辑', print: '打印 / 保存为 PDF',
+        collapse: '折叠年份', import: '导入', export: '导出', menuTitle: '保存或分享你的人生时间线',
+        htmlT: '给咨询师的版本（.html）', htmlS: '可在任何浏览器中打开，并可从中保存为 PDF',
+        pdfT: 'PDF（.pdf）', pdfS: '可直接发送或打印，风格与应用一致',
+        mdT: '文本（.md）', mdS: '纯文本形式的时间线，便于阅读或粘贴',
+        jsonT: '备份（.json）', jsonS: '自行保存，或通过“导入”恢复',
+        addEvent: '+ 添加事件', events: (n) => `${n} 个事件`, edit: '编辑',
+        facts: '事实', then: '当时的感受', now: '今天的感受', reflect: '反思',
+        newEv: '新事件', editEv: '编辑事件', titleL: '标题', monthL: '月份 <em>（可选）</em>',
+        factsL: '事实 <em>（发生了什么，客观描述）</em>', thenL: '当时的感受', nowL: '今天回想时的感受',
+        reflectL: '反思 <em>（想法、问题，或想在咨询中谈的内容）</em>',
+        emoLabel: '情绪', emoHint: '点按情绪即可选择或取消。已选中的带有 ✓。',
+        themesL: '反复出现的主题 <em>（用逗号分隔，例如：家庭，失去）</em>', themesLabel: '主题',
+        del: '删除', delConfirm: '再点一次确认', cancel: '取消', save: '保存',
+        pos: '积极', neg: '消极', neu: '中性',
+        needTitle: '请为事件填写标题', imported: '备份已导入', badFile: '文件无效',
+        needEvents: '生成 PDF 前请至少添加一个事件', pdfFail: '无法加载 PDF 生成器',
+        done: '文件已保存', saveFail: '无法保存文件', storageFail: '无法在此浏览器中保存。请导出备份。',
+        language: '语言', age: (n) => `${n} 岁`,
+        emotions: ['喜悦', '感激', '自豪', '如释重负', '希望', '兴奋', '热情', '平静', '满足', '钦佩', '有趣',
+          '悲伤', '恐惧', '愤怒', '厌恶', '焦虑', '痛苦', '羞耻', '内疚', '嫉妒', '羡慕', '挫败', '失望', '孤独', '轻蔑', '怨恨', '后悔', '无聊',
+          '惊讶', '敬畏', '好奇', '怀旧', '期待', '同情'],
+      },
+    };
+
+    /** Emotion names saved by earlier versions (Spanish) -> ids. */
+    const LEGACY_EMOTIONS = Object.fromEntries(I18N.es.emotions.map((name, i) => [name, EMOTION_IDS[i]]));
+
+    /* ================= State ================= */
+    // Pristine copy of this page, used to build the standalone export.
+    const pristine = document.documentElement.cloneNode(true);
+    const seedText = document.getElementById('seed-data').textContent.trim();
+    const isReadOnly = seedText !== '';
+
+    /** @type {{birth: string, events: Array<Object>}} */
+    let state = normalize(isReadOnly ? JSON.parse(seedText) : loadState());
+    let lang = 'es';
+    const ui = { filter: new Set(), shareView: isReadOnly, downloads: null, collapsed: new Set(), printing: false, openMenu: null };
+
+    /* ================= Language ================= */
+    function translate(code, key, params = {}) {
+      const value = I18N[code]?.[key] ?? I18N.es[key] ?? key;
+      if (typeof value === 'function') return value(params.n);
+      return value.replace(/\{(\w+)\}/g, (_, name) => params[name]);
+    }
+
+    const t = (key, params) => translate(lang, key, params);
+    const localeOf = (code) => LANGUAGES.find((l) => l.code === code).locale;
+    const isRtl = () => Boolean(LANGUAGES.find((l) => l.code === lang)?.rtl);
+
+    function detectLanguage() {
+      const preferred = (navigator.language || 'es').slice(0, 2);
+      return LANGUAGES.some((l) => l.code === preferred) ? preferred : 'es';
+    }
+
+    function applyLanguage() {
+      lang = LANGUAGES.some((l) => l.code === state.lang) ? state.lang : detectLanguage();
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';
+      document.title = t('title');
+    }
+
+    function setLanguage(code) {
+      state.lang = code;
+      applyLanguage();
+      saveState();
+      render();
+    }
+
+    /** Fills missing fields and converts emotion names saved by earlier versions (Spanish) into language-independent ids. */
+    function normalize(data) {
+      data.events = (data.events ?? []).map((e) => ({
+        ...e,
+        emotions: (e.emotions ?? []).map((name) => LEGACY_EMOTIONS[name] ?? name),
+        themes: e.themes ?? [],
+      }));
+      return data;
+    }
+
+    const monthName = (n, code = lang) => new Intl.DateTimeFormat(localeOf(code), { month: 'long' }).format(new Date(2000, n - 1, 1));
+    const emotionName = (id, code = lang) => { const i = EMOTION_IDS.indexOf(id); return i < 0 ? id : I18N[code].emotions[i]; };
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { birth: '', events: [] };
+      } catch (_) {
+        return { birth: '', events: [] };
+      }
+    }
+
+    function saveState() {
+      if (isReadOnly) return;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) { showToast(t('storageFail')); }
+    }
+
+    /* ================= Helpers ================= */
+    const $ = (selector) => document.querySelector(selector);
+
+    function escapeHtml(value) {
+      const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(value ?? '').replace(/[&<>"']/g, (c) => entities[c]);
+    }
+
+    const birthYear = () => Number(state.birth.slice(0, 4));
+    const formatAge = (year, code = lang) => translate(code, 'age', { n: year - birthYear() });
+    const formatDate = (iso, code = lang) =>
+      new Date(`${iso}T12:00:00`).toLocaleDateString(localeOf(code), { day: 'numeric', month: 'long', year: 'numeric' });
+
+    const TILE_ICONS = ['🍂', '🪶', '📖', '🍅', '📍', '🧶', '🌰'];
+
+    /** Picks a stable palette color (1-7) and icon for any seed, so each year and event keeps its look. */
+    function tileFor(seed) {
+      const n = [...String(seed)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+      return { color: (n % 7) + 1, icon: TILE_ICONS[n % TILE_ICONS.length] };
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast no-print';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2800);
+    }
+
+    /* ================= Rendering ================= */
+    function render() {
+      $('#app').innerHTML = state.birth ? renderTimeline() : renderWelcome();
+    }
+
+    function renderLanguageSelect() {
+      const options = LANGUAGES.map((l) => `<option value="${l.code}" ${l.code === lang ? 'selected' : ''}>${l.name}</option>`).join('');
+      return `<div class="lang no-print"><span aria-hidden="true">🌐</span><select id="lang-select" aria-label="${t('language')}">${options}</select></div>`;
+    }
+
+    function renderWelcome() {
+      const today = new Date().toISOString().slice(0, 10);
+      return `
+        ${renderLanguageSelect()}
+        <section class="welcome">
+          <div class="welcome__leaf" aria-hidden="true">🍂</div>
+          <h1>${t('title')}</h1>
+          <p class="muted">${t('tagline')}</p>
+          <label for="birth-input">${t('birthQ')}</label>
+          <input type="date" id="birth-input" max="${today}"><br>
+          <button class="btn" data-action="start">${t('start')}</button>
+          <p class="muted">${t('privacy')}</p>
+        </section>`;
+    }
+
+    function renderTimeline() {
+      const lastYear = new Date().getFullYear();
+      ui.filter.forEach((theme) => { if (!allThemes().includes(theme)) ui.filter.delete(theme); }); // drop stale themes
+      const rows = [];
+      for (let year = birthYear(); year <= lastYear; year++) {
+        const events = eventsOfYear(year);
+        if ((ui.filter.size || ui.shareView) && events.length === 0) continue;
+        rows.push(renderYear(year, events));
+      }
+      return `
+        ${renderLanguageSelect()}
+        <h1>${t('title')}</h1>
+        <p class="muted">${t('born')}: ${formatDate(state.birth)} · ${t('ageNote')}
+          ${isReadOnly || ui.shareView ? '' : `<button class="btn btn--ghost btn--small" data-action="change-birth">${t('changeDate')}</button>`}</p>
+        ${renderToolbar()}
+        <div>${rows.join('')}</div>`;
+    }
+
+    function renderToolbar() {
+      if (isReadOnly) {
+        return `<div class="toolbar no-print"><button class="btn" data-action="print">${t('print')}</button>${renderCollapseSwitch()}</div>`;
+      }
+      if (ui.shareView) {
+        return `
+          <div class="toolbar no-print">
+            <button class="btn btn--ghost btn--small" data-action="back">${t('back')}</button>
+            ${renderCollapseSwitch()}
+            <span class="toolbar__end">${renderMenu()}</span>
+          </div>`;
+      }
+      return `
+        <div class="toolbar">
+          ${renderThemeFilter()}
+          <button class="btn btn--small" data-action="share-view">${t('shareView')}</button>
+          ${renderCollapseSwitch()}
+          <span class="toolbar__end">
+            <button class="btn btn--ghost btn--small" data-action="import">${t('import')}</button>
+            ${renderMenu()}
+          </span>
+          <input type="file" id="import-file" accept=".json" hidden>
+        </div>`;
+    }
+
+    const allThemes = () => [...new Set(state.events.flatMap((e) => e.themes))].sort();
+
+    /** Dropdown with one checkbox per theme; an event must have ALL checked themes to be shown. */
+    function renderThemeFilter() {
+      const themes = allThemes();
+      const isOpen = ui.openMenu === 'themes';
+      const label = ui.filter.size ? t('themesN', { n: ui.filter.size }) : t('allThemes');
+      const checkboxes = themes.map((theme) => `
+        <label class="menu__check">
+          <input type="checkbox" data-theme="${escapeHtml(theme)}" ${ui.filter.has(theme) ? 'checked' : ''}> ${escapeHtml(theme)}
+        </label>`).join('');
+      const list = isOpen ? `
+        <div class="menu__list menu__list--left" role="group" aria-label="${t('themesLabel')}" data-keep-open>
+          ${themes.length
+            ? `<p class="menu__check muted">${t('themesHint')}</p>${checkboxes}`
+            : `<p class="menu__check muted">${t('noThemes')}</p>`}
+          ${ui.filter.size ? `<button class="menu__item" data-action="clear-themes">${t('clear')}</button>` : ''}
+        </div>` : '';
+      return `
+        <div class="menu">
+          <button class="btn btn--ghost btn--small" data-action="toggle-themes" aria-haspopup="true" aria-expanded="${isOpen}">${label} <span aria-hidden="true">▾</span></button>
+          ${list}
+        </div>`;
+    }
+
+    /** On/off switch: on when every year that has events is collapsed. */
+    function renderCollapseSwitch() {
+      const years = [...new Set(state.events.map((e) => e.year))];
+      if (!years.length) return '';
+      const isOn = years.every((y) => ui.collapsed.has(y));
+      return `
+        <button class="switch" role="switch" aria-checked="${isOn}" data-action="toggle-all">
+          <span class="switch__track"><span class="switch__thumb"></span></span>${t('collapse')}
+        </button>`;
+    }
+
+    /** Hamburger menu holding every export option. */
+    function renderMenu() {
+      const list = ui.openMenu === 'export' ? `
+        <div class="menu__list" role="menu">
+          <p class="menu__title">${t('menuTitle')}</p>
+          <button class="menu__item" role="menuitem" data-action="export-html">${t('htmlT')}
+            <small>${t('htmlS')}</small></button>
+          <button class="menu__item" role="menuitem" data-action="export-pdf">${t('pdfT')}
+            <small>${t('pdfS')}</small></button>
+          <button class="menu__item" role="menuitem" data-action="export-md">${t('mdT')}
+            <small>${t('mdS')}</small></button>
+          <button class="menu__item" role="menuitem" data-action="export-json">${t('jsonT')}
+            <small>${t('jsonS')}</small></button>
+        </div>` : '';
+      return `
+        <div class="menu">
+          <button class="btn btn--ghost btn--small" data-action="toggle-menu"
+                  aria-haspopup="menu" aria-expanded="${ui.openMenu === 'export'}">${t('export')} <span aria-hidden="true">▾</span></button>
+          ${list}
+        </div>`;
+    }
+
+    function renderYear(year, events) {
+      const canEdit = !isReadOnly && !ui.shareView;
+      const hasEvents = events.length > 0;
+      const isCollapsed = hasEvents && ui.collapsed.has(year) && !ui.printing;
+      const addButton = canEdit ? `<button class="btn-add" data-action="add" data-year="${year}">${t('addEvent')}</button>` : '';
+      const label = `<b>${hasEvents ? `<span aria-hidden="true">${isCollapsed ? (isRtl() ? '◂' : '▸') : '▾'}</span> ` : ''}${year}</b><span>${formatAge(year)}</span>`;
+      const header = hasEvents
+        ? `<button class="year-label year-label--toggle" data-action="toggle-year" data-year="${year}" aria-expanded="${!isCollapsed}">${label}</button>`
+        : `<div class="year-label">${label}</div>`;
+      const content = isCollapsed
+        ? renderYearSummary(year, events)
+        : events.map((e) => renderEvent(e, canEdit)).join('') + addButton;
+      return `
+        <div class="year-row ${hasEvents ? 'year-row--has' : ''}">
+          ${header}
+          <div class="rail"><span class="rail__tile" style="--tile: var(--t${tileFor(year).color})"></span></div>
+          <div class="year-content">${content}</div>
+        </div>`;
+    }
+
+    /** One-line summary shown in place of the events of a collapsed year. */
+    function renderYearSummary(year, events) {
+      const count = t('events', { n: events.length });
+      const titles = events.map((e) => escapeHtml(e.title)).join(' · ');
+      return `
+        <button class="year-summary" data-action="toggle-year" data-year="${year}" aria-expanded="false">
+          <span class="year-summary__count">${count}</span>
+          <span class="year-summary__titles">${titles}</span>
+        </button>`;
+    }
+
+    function renderEvent(event, canEdit) {
+      const section = (title, text) => text
+        ? `<div class="event-section"><small>${title}</small><p>${escapeHtml(text)}</p></div>` : '';
+      const chips = [
+        ...event.emotions.map((e) => `<span class="chip chip--${VALENCE_CLASS[valenceOf(e)]}">${escapeHtml(emotionName(e))}</span>`),
+        ...event.themes.map((t) => `<span class="chip chip--theme">#${escapeHtml(t)}</span>`),
+      ].join('');
+      const month = event.month ? ` <span class="event__month">· ${monthName(event.month)}</span>` : '';
+      const { color, icon } = tileFor(event.id);
+      const editButton = canEdit
+        ? `<div style="margin-top:10px"><button class="btn btn--ghost btn--small" data-action="edit" data-id="${event.id}">${t('edit')}</button></div>` : '';
+      return `
+        <article class="card event">
+          <h3><span class="tile" style="--tile: var(--t${color})" aria-hidden="true">${icon}</span><span>${escapeHtml(event.title)}${month}</span></h3>
+          ${section(t('facts'), event.facts)}
+          ${section(t('then'), event.feltThen)}
+          ${section(t('now'), event.feltNow)}
+          ${section(t('reflect'), event.reflections)}
+          <div class="chips">${chips}</div>
+          ${editButton}
+        </article>`;
+    }
+
+    function eventsOfYear(year) {
+      return state.events
+        .filter((e) => e.year === year && [...ui.filter].every((theme) => e.themes.includes(theme)))
+        .sort((a, b) => (a.month || 0) - (b.month || 0));
+    }
+
+    /* ================= Event editor ================= */
+    /** Emotion chips grouped by valence. Selected: solid color, bold, "✓". Unselected: faded, dashed, "+". */
+    function renderEmotionPicker(event) {
+      const known = Object.values(EMOTIONS).flat();
+      const legacy = event.emotions.filter((name) => !known.includes(name)); // saved earlier, no longer in the list
+      const groups = { ...EMOTIONS, neutral: [...EMOTIONS.neutral, ...legacy] };
+      return Object.entries(groups).map(([valence, names]) => `
+        <p class="emotion-group">${t(VALENCE_CLASS[valence])}</p>
+        <div class="chips emotion-chips">${names.map((name) => {
+          const isSelected = event.emotions.includes(name);
+          return `<button type="button" class="chip chip--toggle chip--${VALENCE_CLASS[valence]} ${isSelected ? 'chip--selected' : ''}"
+                          aria-pressed="${isSelected}" data-emotion="${escapeHtml(name)}" data-action="toggle-emotion">${escapeHtml(emotionName(name))}</button>`;
+        }).join('')}</div>`).join('');
+    }
+
+    function openEditor(event, isNew) {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay';
+      overlay.dataset.eventId = event.id;
+      overlay.dataset.year = event.year;
+      const monthOptions = ['—', ...Array.from({ length: 12 }, (_, i) => monthName(i + 1))]
+        .map((name, i) => `<option value="${i}" ${i === event.month ? 'selected' : ''}>${name}</option>`).join('');
+      const emotionChips = renderEmotionPicker(event);
+      overlay.innerHTML = `
+        <div class="card">
+          <h2 style="margin:0">${isNew ? t('newEv') : t('editEv')} · ${event.year}
+            <span class="muted">(${formatAge(event.year)})</span></h2>
+          <label for="f-title">${t('titleL')}</label>
+          <input class="field" id="f-title" value="${escapeHtml(event.title)}">
+          <label for="f-month">${t('monthL')}</label>
+          <select class="field" id="f-month">${monthOptions}</select>
+          <label for="f-facts">${t('factsL')}</label>
+          <textarea class="field" id="f-facts">${escapeHtml(event.facts)}</textarea>
+          <label for="f-then">${t('thenL')}</label>
+          <textarea class="field" id="f-then">${escapeHtml(event.feltThen)}</textarea>
+          <label for="f-now">${t('nowL')}</label>
+          <textarea class="field" id="f-now">${escapeHtml(event.feltNow)}</textarea>
+          <label for="f-reflect">${t('reflectL')}</label>
+          <textarea class="field" id="f-reflect">${escapeHtml(event.reflections)}</textarea>
+          <label>${t('emoLabel')}</label>
+          <p class="muted">${t('emoHint')}</p>
+          <div id="f-emotions">${emotionChips}</div>
+          <label for="f-themes">${t('themesL')}</label>
+          <input class="field" id="f-themes" value="${escapeHtml(event.themes.join(', '))}">
+          <div class="actions">
+            <div>${isNew ? '' : `<button class="btn btn--danger" data-action="delete">${t('del')}</button>`}</div>
+            <div><button class="btn btn--ghost" data-action="cancel">${t('cancel')}</button>
+                 <button class="btn" data-action="save-event">${t('save')}</button></div>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+    }
+
+    function readEditor(overlay) {
+      const value = (id) => overlay.querySelector(id).value;
+      return {
+        id: overlay.dataset.eventId,
+        year: Number(overlay.dataset.year),
+        title: value('#f-title').trim(),
+        month: Number(value('#f-month')),
+        facts: value('#f-facts'),
+        feltThen: value('#f-then'),
+        feltNow: value('#f-now'),
+        reflections: value('#f-reflect'),
+        emotions: [...overlay.querySelectorAll('.chip--selected')].map((c) => c.dataset.emotion),
+        themes: value('#f-themes').split(',').map((t) => t.trim().replace(/^#/, '')).filter(Boolean),
+      };
+    }
+
+    const newEvent = (year) => ({
+      id: `e${Date.now()}`, year, month: 0, title: '', facts: '',
+      feltThen: '', feltNow: '', reflections: '', emotions: [], themes: [],
+    });
+
+    /* ================= Export / import ================= */
+    function toMarkdown() {
+      const sorted = [...state.events].sort((a, b) => a.year - b.year || a.month - b.month);
+      const blocks = sorted.map((e) => {
+        const lines = [`## ${e.year} (${formatAge(e.year)})${e.month ? ` · ${monthName(e.month)}` : ''}: ${e.title}`];
+        if (e.facts) lines.push(`**${t('facts')}:** ${e.facts}`);
+        if (e.feltThen) lines.push(`**${t('then')}:** ${e.feltThen}`);
+        if (e.feltNow) lines.push(`**${t('now')}:** ${e.feltNow}`);
+        if (e.reflections) lines.push(`**${t('reflect')}:** ${e.reflections}`);
+        if (e.emotions.length) lines.push(`**${t('emoLabel')}:** ${e.emotions.map((id) => emotionName(id)).join(', ')}`);
+        if (e.themes.length) lines.push(`**${t('themesLabel')}:** ${e.themes.join(', ')}`);
+        return lines.join('\n\n');
+      });
+      return [`# ${t('title')}\n\n${t('born')}: ${state.birth}`, ...blocks].join('\n\n');
+    }
+
+    /** Standalone, read-only copy of this very app with the current data embedded. */
+    function toStandaloneHtml() {
+      const copy = pristine.cloneNode(true);
+      copy.querySelector('#seed-data').textContent = JSON.stringify(state).replace(/</g, '\\u003c');
+      copy.querySelector('#app').replaceChildren();
+      return `<!DOCTYPE html>\n${copy.outerHTML}`;
+    }
+
+    /** Plain browser download, used when the page runs outside the hosted viewer (e.g. the .html opened from disk). */
+    function saveWithBrowser(filename, data) {
+      const url = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
+      const link = Object.assign(document.createElement('a'), { href: url, download: filename });
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(t('done'));
+    }
+
+    async function download(filename, data) {
+      if (!ui.downloads) return saveWithBrowser(filename, data);
+      try {
+        await ui.downloads.save({ filename, data });
+        showToast(t('done'));
+      } catch (error) {
+        if (error?.code !== 'declined') showToast(t('saveFail'));
+      }
+    }
+
+    function importFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data.birth || !Array.isArray(data.events)) throw new Error('invalid');
+          state = normalize(data);
+          applyLanguage();
+          saveState();
+          render();
+          showToast(t('imported'));
+        } catch (_) {
+          showToast(t('badFile'));
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ================= PDF export ================= */
+    const PDF_COLORS = { bg: [245, 239, 227], ink: [58, 68, 32], mute: [102, 112, 63], line: [216, 201, 168], accent: [79, 91, 42] };
+
+    /** Builds a text-based A4 PDF styled like the app (cream paper, rust accents, vertical rail). */
+    function buildPdf(JsPdf) {
+      const C = PDF_COLORS;
+      const pdfLang = PDF_LANGS.includes(lang) ? lang : 'en'; // non-Latin scripts fall back to English labels
+      const tr = (key, params) => translate(pdfLang, key, params);
+      const doc = new JsPdf({ unit: 'pt', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 48;
+      const railX = margin + 74;
+      const textX = railX + 18;
+      const textW = pageW - margin - textX;
+      const dots = [];
+      let y = margin;
+      let railStart = margin;
+
+      const paintPage = () => { doc.setFillColor(...C.bg); doc.rect(0, 0, pageW, pageH, 'F'); };
+      const drawRail = (to) => { doc.setDrawColor(...C.line); doc.setLineWidth(2); doc.line(railX, railStart, railX, to); };
+
+      function ensureSpace(height) {
+        if (y + height <= pageH - margin) return;
+        drawRail(pageH - margin);
+        doc.addPage();
+        paintPage();
+        y = railStart = margin;
+      }
+
+      function write(text, { size, color, style = 'normal', gap = 0 }) {
+        doc.setFont('helvetica', style).setFontSize(size).setTextColor(...color);
+        const lineHeight = size * 1.4;
+        for (const line of doc.splitTextToSize(text, textW)) {
+          ensureSpace(lineHeight);
+          doc.text(line, textX, y + size);
+          y += lineHeight;
+        }
+        y += gap;
+      }
+
+      function writeEvent(event) {
+        write(`${event.title}${event.month ? ` · ${monthName(event.month, pdfLang)}` : ''}`, { size: 12, color: C.ink, style: 'bold', gap: 3 });
+        [[tr('facts'), event.facts], [tr('then'), event.feltThen], [tr('now'), event.feltNow], [tr('reflect'), event.reflections]]
+          .filter(([, text]) => text)
+          .forEach(([label, text]) => {
+            write(label.toUpperCase(), { size: 7, color: C.mute, style: 'bold' });
+            write(text, { size: 10, color: C.ink, gap: 5 });
+          });
+        const tags = [...event.emotions.map((id) => emotionName(id, pdfLang)), ...event.themes.map((t) => `#${t}`)].join('  ·  ');
+        if (tags) write(tags, { size: 9, color: C.accent, gap: 4 });
+        y += 10;
+      }
+
+      paintPage();
+      doc.setFont('helvetica', 'bold').setFontSize(26).setTextColor(...C.accent).text(tr('title'), margin, y + 26);
+      doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...C.mute)
+         .text(`${tr('born')}: ${formatDate(state.birth, pdfLang)} · ${tr('ageNote')}`, margin, y + 46);
+      y += 76;
+      railStart = y;
+
+      const years = [...new Set(state.events.map((e) => e.year))].sort((a, b) => a - b);
+      for (const year of years) {
+        ensureSpace(60);
+        doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...C.ink).text(String(year), railX - 14, y + 12, { align: 'right' });
+        doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(...C.mute).text(formatAge(year, pdfLang), railX - 14, y + 23, { align: 'right' });
+        dots.push({ page: doc.getNumberOfPages(), y: y + 8 });
+        state.events.filter((e) => e.year === year)
+          .sort((a, b) => (a.month || 0) - (b.month || 0))
+          .forEach(writeEvent);
+      }
+      drawRail(y - 10);
+
+      // Dots are drawn last so the rail line does not paint over them.
+      doc.setFillColor(...C.accent);
+      dots.forEach((dot) => { doc.setPage(dot.page); doc.circle(railX, dot.y, 4, 'F'); });
+      return doc;
+    }
+
+    /* ================= Actions (event delegation) ================= */
+    const actions = {
+      start() {
+        const value = $('#birth-input').value;
+        if (!value || Number(value.slice(0, 4)) < 1900) return showToast(t('badDate'));
+        state.birth = value;
+        saveState();
+        render();
+      },
+      add: (el) => openEditor(newEvent(Number(el.dataset.year)), true),
+      edit: (el) => openEditor({ ...state.events.find((e) => e.id === el.dataset.id) }, false),
+      'toggle-emotion'(el) { el.setAttribute('aria-pressed', el.classList.toggle('chip--selected')); },
+      cancel: (el) => el.closest('.overlay').remove(),
+      'save-event'(el) {
+        const overlay = el.closest('.overlay');
+        const edited = readEditor(overlay);
+        if (!edited.title) return showToast(t('needTitle'));
+        const index = state.events.findIndex((e) => e.id === edited.id);
+        if (index < 0) state.events.push(edited);
+        else state.events[index] = edited;
+        saveState();
+        overlay.remove();
+        render();
+      },
+      delete(el) {
+        if (!el.dataset.confirm) {            // two-step confirmation (confirm() is unavailable in artifacts)
+          el.dataset.confirm = 'yes';
+          el.textContent = t('delConfirm');
+          return;
+        }
+        const overlay = el.closest('.overlay');
+        state.events = state.events.filter((e) => e.id !== overlay.dataset.eventId);
+        saveState();
+        overlay.remove();
+        render();
+      },
+      'toggle-year'(el) {
+        const year = Number(el.dataset.year);
+        if (!ui.collapsed.delete(year)) ui.collapsed.add(year);
+        render();
+      },
+      'toggle-all'() {
+        const years = [...new Set(state.events.map((e) => e.year))];
+        const allCollapsed = years.every((y) => ui.collapsed.has(y));
+        if (allCollapsed) ui.collapsed.clear();
+        else years.forEach((y) => ui.collapsed.add(y));
+        render();
+      },
+      'toggle-menu': () => toggleMenu('export'),
+      'toggle-themes': () => toggleMenu('themes'),
+      'clear-themes': () => { ui.filter.clear(); render(); },
+      'share-view': () => { ui.shareView = true; render(); },
+      back: () => { ui.shareView = false; render(); },
+      'export-json': () => download('linea-de-vida.json', JSON.stringify(state, null, 2)),
+      'export-md': () => download('linea-de-vida.md', toMarkdown()),
+      'export-pdf'() {
+        if (!state.events.length) return showToast(t('needEvents'));
+        const JsPdf = window.jspdf?.jsPDF;
+        if (!JsPdf) return showToast(t('pdfFail'));
+        download('linea-de-vida.pdf', buildPdf(JsPdf).output('arraybuffer'));
+      },
+      'export-html': () => download('linea-de-vida-compartir.html', toStandaloneHtml()),
+      import: () => $('#import-file').click(),
+      'change-birth': () => { state.birth = ''; render(); },
+      print: () => window.print(),
+    };
+
+    function toggleMenu(name) {
+      ui.openMenu = ui.openMenu === name ? null : name;
+      render();
+    }
+
+    function closeMenu() {
+      if (!ui.openMenu) return;
+      ui.openMenu = null;
+      render();
+    }
+
+    const MENU_TOGGLES = ['toggle-menu', 'toggle-themes'];
+
+    document.addEventListener('click', (event) => {
+      const target = event.target.closest('[data-action]');
+      const keepsMenuOpen = MENU_TOGGLES.includes(target?.dataset.action) || event.target.closest('[data-keep-open]');
+      if (!keepsMenuOpen) closeMenu();
+      if (target) actions[target.dataset.action]?.(target);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMenu();
+    });
+    document.addEventListener('change', (event) => {
+      if (event.target.id === 'lang-select') setLanguage(event.target.value);
+      if (event.target.dataset.theme !== undefined) {
+        const theme = event.target.dataset.theme;
+        if (!ui.filter.delete(theme)) ui.filter.add(theme);
+        render();
+      }
+      if (event.target.id === 'import-file' && event.target.files[0]) importFile(event.target.files[0]);
+    });
+
+    /* ================= Init ================= */
+    // Print every year expanded, then restore the previous view.
+    window.addEventListener('beforeprint', () => { ui.printing = true; render(); });
+    window.addEventListener('afterprint', () => { ui.printing = false; render(); });
+
+    if (window.claude) claude.use('downloads').then((d) => { ui.downloads = d; }).catch(() => {});
+    applyLanguage();
+    render();
+  </script>
+</body>
+</html>
